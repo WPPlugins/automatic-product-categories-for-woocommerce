@@ -57,6 +57,7 @@ jQuery(document).ready(function($) {
 			);
 			$row.find('.column-conditions').append(
 				$('<div>').append(
+					$('<span>').text( wp.i18n.__('and', 'automatic-product-categories-for-woocommerce') ),
 					$conditionSelect,
 					$('<button>').attr('type', 'button').addClass('button button-secondary php-apc-remove-condition').text( wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce') )
 				)
@@ -107,7 +108,7 @@ jQuery(document).ready(function($) {
 		conditionId = fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1);
 		
 		var condition = window.php_auto_productcats.conditions[$this.val()];
-		$this.siblings(':not(button)').remove();
+		$this.siblings(':not(button,span:first-child)').remove();
 		
 		var subControls = [];
 		

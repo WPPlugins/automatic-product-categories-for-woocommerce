@@ -9,7 +9,12 @@ table.php-apc-rules {
 table.php-apc-rules .column-enable label {
 	display: block;
 }
-table.php-apc-rules .column-conditions > div:first-child .php-apc-remove-condition {
+table.php-apc-rules .column-conditions > div > span:first-child {
+	font-weight: bold;
+	text-transform: uppercase;
+	line-height: 2;
+}
+table.php-apc-rules .column-conditions > div:first-child .php-apc-remove-condition, table.php-apc-rules .column-conditions > div:first-child > span:first-child {
 	display: none;
 }
 table.php-apc-rules .php-apc-template {
