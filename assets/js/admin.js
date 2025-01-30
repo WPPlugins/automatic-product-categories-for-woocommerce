@@ -64,10 +64,10 @@ jQuery(document).ready(function($) {
 			);
 			
 			$conditionSelect.val(selectedConditions[i][0]).trigger('change');
-			$conditionSelect.siblings('select[name$="[match][' + i + ']"]:first').val(selectedConditions[i][1]);
-			$conditionSelect.siblings(':input[name$="[value][' + i + '][]"]:first').val(selectedConditions[i][2][0]);
+			$conditionSelect.siblings('select[name$="[match][' + i + ']"]:first').val(selectedConditions[i][1]).trigger('change');
+			$conditionSelect.siblings(':input[name$="[value][' + i + '][]"]:first').val(selectedConditions[i][2][0]).trigger('change');
 			if (selectedConditions[i][2].length > 1) {
-				$conditionSelect.siblings(':input[name$="[value2][' + i + '][]"]:first').val(selectedConditions[i][2][1]);
+				$conditionSelect.siblings(':input[name$="[value2][' + i + '][]"]:first').val(selectedConditions[i][2][1]).trigger('change');
 			}
 		}
 		

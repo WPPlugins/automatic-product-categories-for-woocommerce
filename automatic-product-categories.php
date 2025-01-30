@@ -1,18 +1,21 @@
 <?php
 /*
-Plugin Name: Automatic Product Categories for WooCommerce
-Version: 1.0.6
-Description: Automatically assign product categories to new and existing products based on rules you define.
-License: GNU General Public License version 3 or later
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Requires Plugins: woocommerce
-Text Domain: automatic-product-categories-for-woocommerce
-*/
+ * Plugin Name:       Automatic Product Categories for WooCommerce
+ * Version:           1.0.7
+ * Description:       Automatically assign product categories to new and existing products based on rules you define.
+ * License:           GNU General Public License version 3 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
+ * Author:            BerryPress
+ * Plugin URI:        https://berrypress.co/
+ * Requires Plugins:  woocommerce
+ * Text Domain:       automatic-product-categories-for-woocommerce
+ * GitHub Plugin URI: BerryPress/automatic-product-categories-for-woocommerce
+ */
 
 namespace Penthouse\AutomaticProductCategories;
 
 class AutomaticProductCategories {
-	const VERSION = '1.0.6', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.0.7', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	private $rulesListTable, $newProductIds = [];
 	private static $instance;

@@ -1,10 +1,10 @@
 === Automatic Product Categories for WooCommerce ===
-Contributors: penthouseplugins
+Contributors: berrypress
 Tags: ecommerce, product categories
 Requires at least: 6.0
 Tested up to: 6.6.1
 Requires PHP: 7.0
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -24,6 +24,9 @@ This plugins adds an "Automatic Categories" item to the Products menu in the Wor
 This plugin can be installed under Plugins > Add New Plugin, either by searching for the plugin title or by downloading the plugin zip file and uploading it via the Upload Plugin feature.
 
 == Changelog ==
+
+=== 1.0.7 ===
+* Fix rule load issue
 
 === 1.0.6 ===
 
