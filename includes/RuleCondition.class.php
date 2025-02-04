@@ -14,7 +14,7 @@ class RuleCondition {
 	function __construct($type, $matchType, $values) {
 		$types = self::getTypes();
 		if (!isset($types[$type]) || !is_array($values) || !$values || count($values) > 2 || !is_array($values[0]) || (isset($values[1]) && !is_array($values[1]))) {
-			throw new Exception();
+			throw new \Exception();
 		}
 		
 		$this->type = $type;
@@ -139,7 +139,7 @@ class RuleCondition {
 	static function fromArray($arr) {
 		require_once(__DIR__.'/RuleCondition.class.php');
 		if (!is_array($arr) || count($arr) != 3 || !is_array($arr[2]) || count($arr[2]) > 2 || !is_array($arr[2][0]) || (isset($arr[2][1]) && !is_array($arr[2][1]))) {
-			throw new Exception();
+			throw new \Exception();
 		}
 		$value = [ array_map('sanitize_text_field', $arr[2][0]) ];
 		if (count($arr[2]) == 2) {

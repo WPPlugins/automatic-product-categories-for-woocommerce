@@ -75,7 +75,7 @@ class Rule {
 	
 	static function fromArray($arr) {
 		if (!is_array($arr)) {
-			throw new Exception();
+			throw new \Exception();
 		}
 		$rule = new Rule();
 		
@@ -99,24 +99,28 @@ class Rule {
 			require_once(__DIR__.'/RuleCondition.class.php');
 			
 			if (!is_array($arr['conditions'])) {
-				throw new Exception();
+				throw new \Exception();
 			}
 			
 			array_map(function($conditionData) use ($rule) {
-				$rule->addCondition( RuleCondition::fromArray($conditionData) );
+				try {
+					$rule->addCondition( RuleCondition::fromArray($conditionData) );
+				} catch (\Exception $ex) { }
 			}, $arr['conditions']);
 		}
 		
 		
 		if (isset($arr['terms'])) {
 			if (!is_array($arr['terms'])) {
-				throw new Exception();
+				throw new \Exception();
 			}
 			
 			foreach ($arr['terms'] as $taxonomy => $terms) {
 				$taxonomy = sanitize_text_field($taxonomy);
 				array_map(function($termId) use ($rule, $taxonomy) {
-					$rule->addTerm( $taxonomy, (int) $termId );
+					try {
+						$rule->addTerm( $taxonomy, (int) $termId );
+					} catch (\Exception $ex) { }
 				}, $terms);
 			}
 		}
@@ -167,7 +171,7 @@ class Rule {
 	
 	function addTerm($taxonomy, $termId) {
 		if (!in_array($taxonomy, $this->getSupportedTermTaxonomies()) || !term_exists((int) $termId, $taxonomy)) {
-			throw new Exception();
+			throw new \Exception();
 		}
 		
 		if (!isset($this->terms[$taxonomy])) {

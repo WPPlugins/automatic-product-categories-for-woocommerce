@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.0.7
+ * Version:           1.0.8
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,7 +15,7 @@
 namespace Penthouse\AutomaticProductCategories;
 
 class AutomaticProductCategories {
-	const VERSION = '1.0.7', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.0.8', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	private $rulesListTable, $newProductIds = [];
 	private static $instance;
@@ -76,7 +76,9 @@ class AutomaticProductCategories {
 		}
 		
 		$rules = array_map(function($rule) {
-			return Rule::fromArray($rule);
+			try {
+				return Rule::fromArray($rule);
+			} catch (\Exception $ex) { }
 		}, $ruleData['rules']);
 		
 		if ($enabledMode !== null) {
@@ -125,7 +127,7 @@ class AutomaticProductCategories {
 							array_map( function($termId) use ($rule, $taxonomy) {
 								try {
 									$rule->addTerm($taxonomy, (int) $termId);
-								} catch (Exception $ex) { /* skip on failure */ }
+								} catch (\Exception $ex) { /* skip on failure */ }
 							}, $termIds );
 						}
 					}
@@ -147,7 +149,7 @@ class AutomaticProductCategories {
 										$values
 									)
 								);
-							} catch (Exception $ex) { /* skip on failure */ }
+							} catch (\Exception $ex) { /* skip on failure */ }
 						}
 					}
 				}
