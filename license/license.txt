@@ -1,5 +1,5 @@
 Automatic Product Categories for WooCommerce
-Copyright (C) 2024  Penthouse Plugins
+Copyright (C) 2025  BerryPress
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -14,6 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+
+
+Notwithstanding the foregoing, the terms of any version of the GNU
+General Public License later than version 3 shall not apply to this
+program if any third-party material in this program is not released
+by its author(s) under a license that is compatible with that version
+of the GNU General Public License.
+
 ==========
 
 
@@ -21,12 +29,21 @@ This work incorporates material from third-party sources, whose copyright
 and licensing information is located in the same directory as this license
 file, in the following files:
 
-wordpress-license.txt
-woocommerce-license.txt
+- wordpress-license.txt
+- woocommerce-license.txt
+- material-icons-license.txt
 
+This work includes Material Symbols (Material Icons) provided by Google.
+Material Symbols are licensed under the Apache License, Version 2.0.
 
-This work has been modified by Jonathan Hall.
-Last modification date: 2024-08-14
+License:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Material Symbols are available from:
+https://fonts.google.com/icons
+
+Under the Apache 2.0 License, you are free to use these icons in this plugin,
+provided that you comply with the terms outlined in the license agreement.
 
 
 ==========

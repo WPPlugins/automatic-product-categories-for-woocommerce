@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.0.8
+ * Version:           1.1.0
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,9 +15,10 @@
 namespace Penthouse\AutomaticProductCategories;
 
 class AutomaticProductCategories {
-	const VERSION = '1.0.8', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.1.0', ADMIN_CAPABILITY = 'manage_woocommerce';
 
-	private $rulesListTable, $newProductIds = [];
+	public $rulesListTable;
+	private	$newProductIds = [];
 	private static $instance;
 
 	public static function instance() {
@@ -33,25 +34,57 @@ class AutomaticProductCategories {
 		add_action('save_post_product', [$this, 'processNewProduct'], 10, 3);
 		add_action('woocommerce_update_product', [$this, 'processExistingProduct'], 10, 2);
 		add_action('penthouse_apc_daily_rules', [$this, 'processProductsDaily']);
+		add_action('wp_ajax_php_apc_run_rule', [$this, 'runRuleAjax']);
 	}
 	
 	public function onAdminMenu() {
-		add_submenu_page('edit.php?post_type=product', __('Automatic Product Categories for WooCommerce', 'automatic-product-categories-for-woocommerce'), __('Automatic Categories', 'automatic-product-categories-for-woocommerce'), self::ADMIN_CAPABILITY, 'automatic-product-categories-for-woocommerce', [$this, 'adminPage']);
+		add_submenu_page('edit.php?post_type=product', __('Automatic Product Categories for WooCommerce', 'automatic-product-categories-for-woocommerce'), __('Automatic Categories', 'automatic-product-categories-for-woocommerce'), self::ADMIN_CAPABILITY, 'automatic-product-categories-for-woocommerce', [new AdminPage(), 'render']);
+	}
+	
+	public function runRuleAjax() {
+		
+		if (current_user_can(self::ADMIN_CAPABILITY) ) {
+			check_ajax_referer('bulk-php-apc-rules');
+			
+			if (is_array($_POST['php_apc'] ?? null)) {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the ruleFromArray() function handles unslashing/sanitization
+				$ruleData = current($_POST['php_apc']);
+				
+				if (is_array($ruleData)) {
+					require_once(__DIR__.'/includes/Rule.class.php');
+					require_once(__DIR__.'/includes/RuleCondition.class.php');
+					
+					try {
+						$this->runRules([$this->ruleFromArray($ruleData)]);
+						wp_send_json_success();
+					} catch (\Exception $ex) {}
+				}
+			}
+		}
+		
+		wp_send_json_error();
+		
 	}
 	
 	public function onCurrentScreen($screen) {
-		if ($screen->id == 'product_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
+
+		if ( $screen->id == 'product_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
+
 			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin.css', __FILE__), null, self::VERSION);
-			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.js', __FILE__), ['wp-i18n'], self::VERSION);
+			wp_enqueue_style('berrypress_global_admin', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin.css', __FILE__), null, self::VERSION);
+			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.js', __FILE__), ['wp-i18n'], self::VERSION, true);
 			wp_set_script_translations('php_auto_productcats_admin', 'automatic-product-categories-for-woocommerce');
-			
+
+			add_filter('admin_body_class', [$this, 'addAdminBodyClass']);
+
 			require_once(__DIR__.'/includes/Rule.class.php');
 			require_once(__DIR__.'/includes/RuleCondition.class.php');
 			wp_localize_script('php_auto_productcats_admin', 'php_auto_productcats', [
 				'conditions' => RuleCondition::getTypes(),
-				'terms' => Rule::getTerms()
+				'actions' => Rule::getActions()
 			]);
 			
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce check is the first thing in processSubmittedRules()
 			if (!empty($_POST['php_apc_update'])) {
 				$this->processSubmittedRules();
 			}
@@ -60,13 +93,12 @@ class AutomaticProductCategories {
 			$this->rulesListTable->prepare_items();
 		}
 	}
-	
-	public function adminPage() {
-		echo('<form method="post">');
-		$this->rulesListTable->display();
-		echo('</form>');
+
+	public function addAdminBodyClass($classes) {
+		$classes .= ' berrypress-page';
+		return $classes;
 	}
-	
+
 	public function getSavedRules($enabledMode=null) {
 		require_once(__DIR__.'/includes/Rule.class.php');
 		
@@ -83,7 +115,7 @@ class AutomaticProductCategories {
 		
 		if ($enabledMode !== null) {
 			$rules = array_filter($rules, function($rule) use ($enabledMode) {
-				return $rule->isEnabled($enabledMode);
+				return $rule->isEnabled() && $rule->isEnabled($enabledMode);
 			});
 		}
 		
@@ -100,60 +132,16 @@ class AutomaticProductCategories {
 		$rulesToRun = [];
 		
 		if (isset($_POST['php_apc'])) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the ruleFromArray() function handles unslashing/sanitization
 			foreach ($_POST['php_apc'] as $ruleId => $ruleData) {
-				$rule = new Rule();
-				
-				if (!empty($ruleData['enable_new'])) {
-					$rule->setIsEnabled(Rule::ENABLED_FOR_NEW_PRODUCTS);
+				if (!$ruleId) {
+					continue;
 				}
-				
-				if (!empty($ruleData['enable_existing'])) {
-					$rule->setIsEnabled(Rule::ENABLED_FOR_EXISTING_PRODUCTS);
-				}
-				
-				if (!empty($ruleData['enable_daily'])) {
-					$rule->setIsEnabled(Rule::ENABLED_DAILY);
+
+				$rule = $this->ruleFromArray($ruleData);
+				if ($rule->isEnabled(Rule::ENABLED_SCHEDULE) && $rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)) {
 					$hasDailyRule = true;
 				}
-				
-				if (!empty($ruleData['positive_only'])) {
-					$rule->setIsPositiveOnly();
-				}
-				
-				if (isset($ruleData['terms']) && is_array($ruleData['terms'])) {
-					foreach ($ruleData['terms'] as $taxonomy => $termIds) {
-						if (is_array($termIds)) {
-							$taxonomy = sanitize_text_field($taxonomy);
-							array_map( function($termId) use ($rule, $taxonomy) {
-								try {
-									$rule->addTerm($taxonomy, (int) $termId);
-								} catch (\Exception $ex) { /* skip on failure */ }
-							}, $termIds );
-						}
-					}
-				}
-				
-				
-				if (isset($ruleData['conditions']['condition']) && is_array($ruleData['conditions']['condition'])) {
-					foreach ($ruleData['conditions']['condition'] as $index => $conditionType) {
-						if (isset($ruleData['conditions']['match'][$index]) && isset($ruleData['conditions']['value'][$index]) && is_array($ruleData['conditions']['value'][$index])) {
-							$values = [ array_map('sanitize_text_field', $ruleData['conditions']['value'][$index]) ];
-							if (!empty($ruleData['conditions']['value2'][$index]) && is_array($ruleData['conditions']['value2'][$index])) {
-								$values[] = array_map('sanitize_text_field', $ruleData['conditions']['value2'][$index]);
-							}
-							try {
-								$rule->addCondition(
-									new RuleCondition(
-										sanitize_text_field($conditionType),
-										sanitize_text_field($ruleData['conditions']['match'][$index]),
-										$values
-									)
-								);
-							} catch (\Exception $ex) { /* skip on failure */ }
-						}
-					}
-				}
-				
 				$rules[(int) $ruleId] = $rule;
 				
 				if (!empty($_POST['run']) && !empty($ruleData['select'])) {
@@ -186,30 +174,83 @@ class AutomaticProductCategories {
 			update_option('automatic-product-categories-for-woocommerce', $json, false);
 			
 			if ($rulesToRun) {
-				array_map(
-					function($product) use ($rulesToRun) {
-						$this->processProduct($product, $rulesToRun);
-					},
-					wc_get_products([
-						'status' => 'publish',
-						'limit' => -1,
-						'orderby' => 'none'
-					])
-				);
+				$this->runRules($rulesToRun);
 			}
 		
 		} else {
 			delete_option('automatic-product-categories-for-woocommerce');
 		}
 		
+		
 		$nextDailyEventTime = wp_next_scheduled('penthouse_apc_daily_rules');
-		if (empty($hasDailyRule)) {
-			if ($nextDailyEventTime) {
-				wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
+		if ($hasDailyRule ?? false) {
+			if (!$nextDailyEventTime) {
+				wp_schedule_event( time() + 60, 'daily', 'penthouse_apc_daily_rules' );
 			}
-		} else if (!$nextDailyEventTime) {
-			wp_schedule_event( time() + 60, 'daily', 'penthouse_apc_daily_rules' );
+		} else if ($nextDailyEventTime) {
+			wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
 		}
+		
+	}
+	
+	private function runRules($rulesToRun) {
+		array_map(
+			function($product) use ($rulesToRun) {
+				$this->processProduct($product, $rulesToRun);
+			},
+			wc_get_products([
+				'status' => 'any',
+				'limit' => -1,
+				'orderby' => 'none'
+			])
+		);
+	}
+	
+	private function ruleFromArray($ruleData) {
+		// Note: $ruleData is unsanitized and unslashed
+		
+		$ruleArray = [
+			'name' => sanitize_text_field( wp_unslash($ruleData['name'] ?? '') ),
+			'enable' => (int) !empty($ruleData['enable']),
+			'enable_new' => (int) !empty($ruleData['enable_new']),
+			'enable_existing' => (int) !empty($ruleData['enable_existing']),
+			'enable_schedule' => (int) !empty($ruleData['enable_schedule']),
+			'enable_schedule_daily' => (int) !empty($ruleData['enable_schedule_daily']),
+			'conditions' => [],
+			'conditions_enable' => (int) ($ruleData['conditions_enable'] ?? false),
+			'conditions_any' => (int) ($ruleData['conditions_any'] ?? false),
+			'actions' => [],
+			'actions_false' => []
+		];
+		
+		foreach (['actions', 'actions_false'] as $actionsKey) {
+			if (isset($ruleData[$actionsKey]['action']) && is_array($ruleData[$actionsKey]['action'])) {
+				foreach ($ruleData[$actionsKey]['action'] as $index => $action) {
+					$ruleArray[$actionsKey][] = [
+						'action' => sanitize_text_field( wp_unslash($action) ),
+						'itemId' => (int) $ruleData[$actionsKey]['itemId'][$index]
+					];
+				}
+			}
+		}
+		
+		if (isset($ruleData['conditions']['condition']) && is_array($ruleData['conditions']['condition'])) {
+			foreach ($ruleData['conditions']['condition'] as $index => $conditionType) {
+				if (isset($ruleData['conditions']['match'][$index]) && isset($ruleData['conditions']['value'][$index]) && is_array($ruleData['conditions']['value'][$index])) {
+					$values = [ array_map('sanitize_text_field', wp_unslash($ruleData['conditions']['value'][$index])) ];
+					if (!empty($ruleData['conditions']['value2'][$index]) && is_array($ruleData['conditions']['value2'][$index])) {
+						$values[] = array_map('sanitize_text_field', wp_unslash($ruleData['conditions']['value2'][$index]));
+					}
+					$ruleArray['conditions'][] = [
+						sanitize_text_field( wp_unslash($conditionType) ),
+						sanitize_text_field( wp_unslash($ruleData['conditions']['match'][$index]) ),
+						$values
+					];
+				}
+			}
+		}
+		
+		return Rule::fromArray($ruleArray);
 	}
 	
 	private function processProduct($product, $rules) {
@@ -251,18 +292,32 @@ class AutomaticProductCategories {
 	
 	public function processProductsDaily() {
 		require_once(__DIR__.'/includes/Rule.class.php');
-		
-		$products = wc_get_products([
-			'status' => 'publish',
-			'limit' => -1,
-			'orderby' => 'none'
-		]);
-		
-		if ($products) {
-			foreach ($products as $product) {
-				$this->processProduct($product, $this->getSavedRules(Rule::ENABLED_DAILY));
-			}
-		}
+		require_once(__DIR__.'/includes/RuleCondition.class.php');
+		$this->runRules(
+			array_merge($this->getSavedRules(Rule::ENABLED_SCHEDULE), $this->getSavedRules(Rule::ENABLED_DAILY))
+		);
+	}
+}
+
+require_once(__DIR__.'/includes/berrypress-admin-framework/Page.php');
+
+class AdminPage extends \BerryPress\Admin\Page {
+	public function body() {
+?>
+		<div id="php-apc-admin-page">
+			<div id="php-apc-admin-page-header">
+			</div>
+			<div id="php-apc-admin-page-body">
+				<div id="php-apc-admin-page-body-sidebar">
+				</div>
+				<div id="php-apc-admin-page-body-main">
+					<form method="post">
+						<?php AutomaticProductCategories::instance()->rulesListTable->display(); ?>
+					</form>
+				</div>
+			</div>
+		</div>
+<?php
 	}
 }
 

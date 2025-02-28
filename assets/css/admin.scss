@@ -1,0 +1,10 @@
+/*!
+This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
+ For licensing and copyright notices, please see ../../../license.txt. The SCSS source file is ./admin.scss
+*/
+
+// Import global settings
+@use "scss/global" as * ;
+
+// Import specific styles for the admin area
+@use "scss/plugins/automatic-product-categories/main";

@@ -1,0 +1,24 @@
+@use "../global" as *;
+
+.berrypress-notice {
+  background    : #ffe6e6;
+  font-weight   : bold;
+  padding       : 10px 15px;
+  margin-top    : 10px;
+  border-radius : 4px;
+  display       : flex;
+  align-items   : center;
+  gap           : 8px;
+
+  &.berrypress-error {
+
+    border-left : 4px solid #d32f2f;
+    color       : #d32f2f;
+
+    i {
+      font-size : 16px;
+      color     : #d32f2f;
+      }
+
+    }
+  }

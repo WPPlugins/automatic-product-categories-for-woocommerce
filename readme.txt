@@ -2,9 +2,9 @@
 Contributors: berrypress
 Tags: ecommerce, product categories
 Requires at least: 6.0
-Tested up to: 6.6.1
+Tested up to: 6.7.2
 Requires PHP: 7.0
-Stable tag: 1.0.8
+Stable tag: 1.1.0
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -24,6 +24,16 @@ This plugins adds an "Automatic Categories" item to the Products menu in the Wor
 This plugin can be installed under Plugins > Add New Plugin, either by searching for the plugin title or by downloading the plugin zip file and uploading it via the Upload Plugin feature.
 
 == Changelog ==
+
+=== 1.0.9 ===
+
+- Completely refreshed plugin UI.
+- Refactored logic, removed unnecessary code, improved error handling.
+- JavaScript: Fixed JS inconsistencies.
+- Updated rule execution to apply to all product statuses, not just published ones.
+- Add to conditions "product status"
+- Add rule name field
+- Rebrand to BerryPress
 
 === 1.0.8 ===
 * Fix error when a rule references a category or tag that has been removed.
@@ -52,8 +62,7 @@ This plugin can be installed under Plugins > Add New Plugin, either by searching
 * Fix: Exception when saving rule including a "Product price" condition
 * Fix: JavaScript error related to "Product meta field" condition
 * Fix: Product attribute value condition not working correctly
-* 
-
+*
 === 1.0.4 ===
 
 * When removing product categories due to an enabled rule not matching, add the default (Uncategorized) category if the product has no other categories

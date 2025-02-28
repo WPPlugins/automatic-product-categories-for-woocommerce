@@ -6,55 +6,63 @@ defined('ABSPATH') || exit;
 class Rule {
 	const ENABLED_FOR_NEW_PRODUCTS = 1;
 	const ENABLED_FOR_EXISTING_PRODUCTS = 2;
-	const ENABLED_DAILY = 3;
+	const ENABLED_DAILY = 3; // no longer used
+	const ENABLED_SCHEDULE = 4;
 	
+	const SCHEDULE_DAILY = 1;
+	
+	private $name;
+	private $isEnabled = true;
 	private $isEnabledForNew = false;
 	private $isEnabledForExisting = false;
-	private $isEnabledDaily = false;
-	private $positiveOnly = false;
+	private $isEnabledSchedule = false;
+	private $isEnabledScheduleDaily = false;
+	private $conditionsEnable = true;
+	private $conditionsAny = false;
 	private $conditions = [];
-	private $terms = [];
+	private $actions = [];
+	private $actionsFalse = [];
 	private $id = 0;
 	
 	private static $lastId = 0;
 	
 	function __construct() {
 		$this->id = ++self::$lastId;
+		$this->name = __('New Rule', 'automatic-product-categories-for-woocommerce');
 	}
 	
 	function isSatisfiedBy($product) {
+		if (!$this->conditionsEnable) {
+			return true;
+		}
+		
 		foreach ($this->conditions as $condition) {
-			if (!$condition->isSatisfiedBy($product)) {
-				return false;
+			if ($condition->isSatisfiedBy($product) == $this->conditionsAny) {
+				return $this->conditionsAny;
 			}
 		}
 		
-		return true;
+		return !$this->conditionsAny;
 	}
 	
 	function applyTo($product) {
-		if ($this->isSatisfiedBy($product)) {
-			foreach ($this->terms as $taxonomy => $termIds) {
-				if ($termIds) {
-					wp_set_object_terms($product->get_id(), $termIds, $taxonomy, true);
-					if ($taxonomy == 'product_cat') {
-						wp_remove_object_terms($product->get_id(), (int) get_option('default_product_cat', 0), $taxonomy);
-					}
-				}
-			}
-		} else if (!$this->positiveOnly) {
-			foreach ($this->terms as $taxonomy => $termIds) {
-				if ($termIds) {
-					wp_remove_object_terms($product->get_id(), $termIds, $taxonomy);
-					if ($taxonomy == 'product_cat') {
-						$assignedCategories = wp_get_object_terms($product->get_id(), 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
-						if (is_array($assignedCategories) && empty($assignedCategories)) {
-							$defaultCategory = (int) get_option('default_product_cat', 0);
-							if ($defaultCategory) {
-								wp_set_object_terms($product->get_id(), $defaultCategory, 'product_cat', true);
-							}
+		foreach ( ($this->isSatisfiedBy($product) ? $this->actions : $this->actionsFalse) as $action ) {
+			if (substr($action['action'], -7) == '_remove') {
+				$taxonomy = substr($action['action'], 0, -7);
+				wp_remove_object_terms($product->get_id(), (int) $action['itemId'], $taxonomy);
+				if ($taxonomy == 'product_cat') {
+					$assignedCategories = wp_get_object_terms($product->get_id(), 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
+					if (is_array($assignedCategories) && empty($assignedCategories)) {
+						$defaultCategory = (int) get_option('default_product_cat', 0);
+						if ($defaultCategory) {
+							wp_set_object_terms($product->get_id(), $defaultCategory, 'product_cat', true);
 						}
 					}
+				}
+			} else {
+				wp_set_object_terms($product->get_id(), (int) $action['itemId'], $action['action'], true);
+				if ($action['action'] == 'product_cat') {
+					wp_remove_object_terms($product->get_id(), (int) get_option('default_product_cat', 0), 'product_cat');
 				}
 			}
 		}
@@ -62,14 +70,19 @@ class Rule {
 	
 	function toArray() {
 		return [
+			'name' => $this->name,
+			'enable' => (int) $this->isEnabled,
 			'enable_new' => (int) $this->isEnabledForNew,
 			'enable_existing' => (int) $this->isEnabledForExisting,
-			'enable_daily' => (int) $this->isEnabledDaily,
-			'positive_only' => (int) $this->positiveOnly,
+			'enable_schedule' => (int) $this->isEnabledSchedule,
+			'enable_schedule_daily' => (int) $this->isEnabledScheduleDaily,
 			'conditions' => array_map(function($condition) {
 				return $condition->toArray();
 			}, $this->conditions),
-			'terms' => $this->terms
+			'conditions_enable' => (int) $this->conditionsEnable,
+			'conditions_any' => (int) $this->conditionsAny,
+			'actions' => $this->actions,
+			'actions_false' => $this->actionsFalse
 		];
 	}
 	
@@ -79,6 +92,12 @@ class Rule {
 		}
 		$rule = new Rule();
 		
+		if (isset($arr['name'])) {
+			$rule->setName( $arr['name'] );
+		}
+		
+		$rule->setIsEnabled(null, (bool) ( $arr['enable'] ?? (!empty($arr['enable_new']) || !empty($arr['enable_existing']) || !empty($arr['enable_daily'])) ));
+		
 		if (!empty($arr['enable_new'])) {
 			$rule->setIsEnabled(self::ENABLED_FOR_NEW_PRODUCTS);
 		}
@@ -87,12 +106,25 @@ class Rule {
 			$rule->setIsEnabled(self::ENABLED_FOR_EXISTING_PRODUCTS);
 		}
 		
-		if (!empty($arr['enable_daily'])) {
-			$rule->setIsEnabled(self::ENABLED_DAILY);
+		if (!empty($arr['enable_schedule'])) {
+			$rule->setIsEnabled(self::ENABLED_SCHEDULE);
 		}
 		
-		if (!empty($arr['positive_only'])) {
-			$rule->setIsPositiveOnly();
+		if (!empty($arr['enable_schedule_daily'])) {
+			$rule->setIsScheduleEnabled(self::SCHEDULE_DAILY);
+		}
+		
+		if (!empty($arr['enable_daily'])) {
+			$rule->setIsEnabled(self::ENABLED_SCHEDULE);
+			$rule->setIsScheduleEnabled(self::SCHEDULE_DAILY);
+		}
+		
+		if (empty($arr['conditions_enable']) && !isset($arr['terms'])) {
+			$rule->setIsConditionsEnabled(false);
+		}
+		
+		if (!empty($arr['conditions_any'])) {
+			$rule->setIsConditionsAny();
 		}
 		
 		if (isset($arr['conditions'])) {
@@ -109,6 +141,19 @@ class Rule {
 			}, $arr['conditions']);
 		}
 		
+		foreach (['actions', 'actions_false'] as $isFalse => $arrKey) {
+			if (isset($arr[$arrKey])) {
+				if (!is_array($arr[$arrKey])) {
+					throw new \Exception();
+				}
+				
+				foreach ($arr[$arrKey] as $action) {
+					try {
+						$rule->addAction( $action['action'], (int) $action['itemId'], (bool) $isFalse );
+					} catch (\Exception $ex) { }
+				}
+			}
+		}
 		
 		if (isset($arr['terms'])) {
 			if (!is_array($arr['terms'])) {
@@ -116,10 +161,12 @@ class Rule {
 			}
 			
 			foreach ($arr['terms'] as $taxonomy => $terms) {
-				$taxonomy = sanitize_text_field($taxonomy);
-				array_map(function($termId) use ($rule, $taxonomy) {
+				array_map(function($termId) use ($rule, $taxonomy, $arr) {
 					try {
-						$rule->addTerm( $taxonomy, (int) $termId );
+						$rule->addAction( $taxonomy, (int) $termId );
+						if (empty($arr['positive_only'])) {
+							$rule->addAction( $taxonomy.'_remove', (int) $termId, true );
+						}
 					} catch (\Exception $ex) { }
 				}, $terms);
 			}
@@ -132,54 +179,98 @@ class Rule {
 		return $this->id;
 	}
 	
-	function setIsEnabled($mode, $enabled=true) {
+	function setId($id) {
+		$this->id = (int) $id;
+	}
+	
+	function setName($name) {
+		$this->name = $name;
+	}
+	
+	function getName() {
+		return $this->name;
+	}
+	
+	function setIsConditionsEnabled($enable=true) {
+		$this->conditionsEnable = (bool) $enable;
+	}
+	
+	function isConditionsEnabled() {
+		return $this->conditionsEnable;
+	}
+	
+	function setIsConditionsAny($any=true) {
+		$this->conditionsAny = (bool) $any;
+	}
+	
+	function isConditionsAny() {
+		return $this->conditionsAny;
+	}
+	
+	function setIsEnabled($mode=null, $enabled=true) {
 		switch ($mode) {
+			case null:
+				$this->isEnabled = (bool) $enabled;
+				break;
 			case self::ENABLED_FOR_NEW_PRODUCTS:
 				$this->isEnabledForNew = (bool) $enabled;
 				break;
 			case self::ENABLED_FOR_EXISTING_PRODUCTS:
 				$this->isEnabledForExisting = (bool) $enabled;
 				break;
-			case self::ENABLED_DAILY:
-				$this->isEnabledDaily = (bool) $enabled;
+			case self::ENABLED_SCHEDULE:
+				$this->isEnabledSchedule = (bool) $enabled;
 				break;
 		}
 	}
 	
-	function isEnabled($mode) {
+	function isEnabled($mode=null) {
 		switch ($mode) {
+			case null:
+				return $this->isEnabled;
 			case self::ENABLED_FOR_NEW_PRODUCTS:
 				return $this->isEnabledForNew;
 			case self::ENABLED_FOR_EXISTING_PRODUCTS:
 				return $this->isEnabledForExisting;
-			case self::ENABLED_DAILY:
-				return $this->isEnabledDaily;
+			case self::ENABLED_SCHEDULE:
+				return $this->isEnabledSchedule;
 		}
 	}
 	
-	function setIsPositiveOnly($positiveOnly=true) {
-		$this->positiveOnly = true;
+	function setIsScheduleEnabled($schedule, $enabled=true) {
+		switch ($schedule) {
+			case self::SCHEDULE_DAILY:
+				$this->isEnabledScheduleDaily = (bool) $enabled;
+				break;
+		}
 	}
 	
-	function isPositiveOnly() {
-		return $this->positiveOnly;
+	function isScheduleEnabled($schedule=null) {
+		switch ($schedule) {
+			case self::SCHEDULE_DAILY:
+				return $this->isEnabledScheduleDaily;
+		}
 	}
 	
-	function getSupportedTermTaxonomies() {
-		return ['product_cat', 'product_tag'];
+	function getSupportedActions() {
+		return ['product_cat', 'product_cat_remove', 'product_tag', 'product_tag_remove'];
 	}
 	
-	function addTerm($taxonomy, $termId) {
-		if (!in_array($taxonomy, $this->getSupportedTermTaxonomies()) || !term_exists((int) $termId, $taxonomy)) {
+	function addAction($action, $itemId, $ifFalse=false) {
+		if (!in_array($action, $this->getSupportedActions()) || !term_exists((int) $itemId, substr($action, -7) == '_remove' ? substr($action, 0, -7) : $action)) {
 			throw new \Exception();
 		}
 		
-		if (!isset($this->terms[$taxonomy])) {
-			$this->terms[$taxonomy] = [];
-		}
-		
-		if (!in_array($termId, $this->terms[$taxonomy])) {
-			$this->terms[$taxonomy][] = $termId;
+		if ($ifFalse) {
+			$this->actionsFalse[] = [
+				'action' => $action,
+				'itemId' => $itemId
+			];
+		} else {
+			$this->actions[] = [
+				'action' => $action,
+				'itemId' => $itemId
+			];
 		}
 	}
 	
@@ -188,15 +279,26 @@ class Rule {
 	}
 	
 	
-	static function getTerms() {
+	static function getActions() {
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
+		$categories = get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'exclude' => [(int) get_option('default_product_cat', 0)]]);
+		$tags = get_terms(['taxonomy' => 'product_tag', 'fields' => 'id=>name', 'hide_empty' => false]);
 		return [
 			'product_cat' => [
-				'title' => __('Categories', 'automatic-product-categories-for-woocommerce'),
-				'terms' => get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'exclude' => [(int) get_option('default_product_cat', 0)]])
+				'title' => __('add category', 'automatic-product-categories-for-woocommerce'),
+				'items' => $categories
+			],
+			'product_cat_remove' => [
+				'title' => __('remove category', 'automatic-product-categories-for-woocommerce'),
+				'items' => $categories
 			],
 			'product_tag' => [
-				'title' => __('Tags', 'automatic-product-categories-for-woocommerce'),
-				'terms' => get_terms(['taxonomy' => 'product_tag', 'fields' => 'id=>name', 'hide_empty' => false])
+				'title' => __('add tag', 'automatic-product-categories-for-woocommerce'),
+				'items' => $tags
+			],
+			'product_tag_remove' => [
+				'title' => __('remove tag', 'automatic-product-categories-for-woocommerce'),
+				'items' => $tags
 			]
 		];
 	}

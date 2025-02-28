@@ -5,9 +5,12 @@ This file is part of Automatic Product Categories for WooCommerce. For copyright
 jQuery(document).ready(function($) {
 	$('.php-apc-add-rule').on('click', function() {
 		$('.php-apc-rules tbody > tr.no-items:first').hide();
-		var $newRow = $('.php-apc-rules tbody > tr:not(.no-items):first').clone().removeClass('php-apc-template');
-		$newRow.find(':checkbox').prop('checked', false);
-		$newRow.find('.column-conditions, .column-terms').empty();
+		var $newRow = $('.php-apc-rules tbody > tr:not(.no-items):first');
+		$newRow = $newRow.add($newRow.next()).add($newRow.next().next());
+		$newRow = $newRow.clone().removeClass('php-apc-template');
+		
+		$newRow.eq(0).find(':checkbox').prop('checked', false);
+		$newRow.find('.php-apc-list-conditions, .php-apc-list-actions').empty();
 		var newRuleId = -1;
 		$('.php-apc-rules input[data-rule-id]').each( function() {
 			if ($(this).attr('data-rule-id') <= newRuleId) {
@@ -19,47 +22,137 @@ jQuery(document).ready(function($) {
 			var fieldName = $(this).attr('name');
 			$(this).attr('name', 'php_apc[' + newRuleId + ']' + fieldName.substring(fieldName.indexOf(']') + 1));
 		});
+		$newRow.find('label[for^="php_apc_rule_0_"]').each(function() {
+			var oldId = $(this).attr('for');
+			var newId = 'php_apc_rule_' + newRuleId + oldId.substring(14);
+			$(this).attr('for', newId);
+			$newRow.find('#' + oldId).attr('id', newId);
+		});
 		$newRow.appendTo('.php-apc-rules');
 		initRow($newRow);
 	});
 	
 	$('.php-apc-rules')
+		.on('click', '.php-apc-run-rule', function() {
+			var $button = $(this).addClass('berrypress-btn-loading');
+			
+			function onFail() {
+				alert( wp.i18n.__('Something went wrong while running the rule.', 'automatic-product-categories-for-woocommerce') );
+			}
+			
+			$.post(
+				ajaxurl,
+				$button.closest('tr').next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule',
+				function(response) {
+					if (response.success) {
+						$button.addClass('berrypress-btn-success');
+						setTimeout(function() {
+							$button.removeClass('berrypress-btn-success');
+						}, 3000);
+					} else {
+						onFail();
+					}
+				},
+				'json'
+			)
+			.fail(onFail)
+			.always(function() {
+				$button.removeClass('berrypress-btn-loading');
+			});
+		})
 		.on('click', '.php-apc-remove-rule', function() {
-			$(this).closest('tr').remove();
+			var $row = $(this).closest('tr');
+			$row.next().remove();
+			$row.next().remove();
+			$row.remove();
 		})
 		.on('click', '.php-apc-add-condition', function() {
-			var $this = $(this);
-			var $conditionSelectDiv = $this.prev('div').clone();
-			var $conditionSelect = $conditionSelectDiv.find('.php-apc-condition-select:first');
-			var fieldName = $conditionSelect.attr('name');
-			var conditionId = parseInt(fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1)) + 1;
-			$conditionSelect.attr('name', fieldName.substring(0, fieldName.lastIndexOf('[')) + '[' + conditionId + ']');
-			$conditionSelectDiv.insertBefore($this);
-			$conditionSelect.val( $conditionSelect.children().first().val() );
-			$conditionSelect.trigger('change');
+			var $thisLi = $(this).parent();
+			var $conditionSelectLi = $thisLi.prev('li').clone();
+			
+			var conditionId = null, fieldName;
+			$conditionSelectLi.find('.php-apc-condition-select, .php-apc-condition-object-select').each(function() {
+				fieldName = $(this).attr('name');
+				if (conditionId === null) {
+					conditionId = parseInt(fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1)) + 1;
+				}
+				$(this).attr('name', fieldName.substring(0, fieldName.lastIndexOf('[')) + '[' + conditionId + ']');
+			});
+			
+			
+			$conditionSelectLi.insertBefore($thisLi);
+			
+			var $conditionSelect = $conditionSelectLi.find('.php-apc-condition-select');
+			$conditionSelect.val( $conditionSelect.children().first().val() ).trigger('change');
 		})
 		.on('click', '.php-apc-remove-condition', function() {
-			$(this).parent().remove();
+			 if ($(this).closest('tr').find('.php-apc-list-conditions > li:not(:last-child)').length > 1) {
+				$(this).parent().remove();
+			} else {
+				alert( wp.i18n.__('This rule must have at least one condition.', 'automatic-product-categories-for-woocommerce') );
+			}
+		})
+		.on('click', '.php-apc-add-action', function() {
+			var $thisLi = $(this).parent();
+			var $li = $thisLi.closest('tr').find('.php-apc-list-actions > li:not(:last-child)').first().clone().insertBefore($thisLi);
+			
+			if ($li.closest('.php-apc-list-actions-false').length) {
+				var actionType = '[actions_false]', actionTypeNot = '[actions]';
+			} else {
+				var actionType = '[actions]', actionTypeNot = '[actions_false]';
+			}
+			
+			var conditionId = null, fieldName;
+			$li.find('select').each(function() {
+				var $field = $(this);
+				fieldName = $field.attr('name');
+				if (conditionId === null) {
+					conditionId = parseInt(fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1)) + 1;
+				}
+				$field.attr('name', fieldName.substring(0, fieldName.lastIndexOf('[')).replace(actionTypeNot, actionType) + '[' + conditionId + ']');
+				$field.val( $field.children().first().val() ).trigger('change');
+			});
+			
+		})
+		.on('click', '.php-apc-remove-action', function() {
+			if ($(this).closest('tr').find('.php-apc-list-actions > li:not(:last-child)').length > 1) {
+				$(this).parent().remove();
+			} else {
+				alert( wp.i18n.__('This rule must have at least one action.', 'automatic-product-categories-for-woocommerce') );
+			}
 		});
 	
 	
 	function initRow($row) {
+		$row = $row.add($row.next());
+		
 		var ruleId = $row.find('input[data-rule-id]:first').attr('data-rule-id');
 		
-		var selectedConditions = $row.find('.column-conditions [data-json]').remove().attr('data-json');
+		var $conditionsList = $row.find('.php-apc-list-conditions');
+		
+		var selectedConditions = $conditionsList.attr('data-json');
 		selectedConditions = selectedConditions && selectedConditions.length ? JSON.parse(selectedConditions) : [ ['title', 'exact', ''] ];
 		
 		for (var i = 0; i < selectedConditions.length; ++i) {
+			var $conditionObjectSelect = $('<select>').addClass('php-apc-condition-object-select').attr('name', 'php_apc[' + ruleId + '][conditions][condition_object][' + i + ']').append(
+				[['product', 'Product']].map( function(conditionObject) {
+					return $('<option>').attr('value', conditionObject[0]).text(conditionObject[1]);
+				} )
+			);
+			
 			var $conditionSelect = $('<select>').addClass('php-apc-condition-select').attr('name', 'php_apc[' + ruleId + '][conditions][condition][' + i + ']').append(
 				Object.entries(window.php_auto_productcats.conditions).map( function(condition) {
 					return $('<option>').attr('value', condition[0]).text(condition[1].title);
 				} )
 			);
-			$row.find('.column-conditions').append(
-				$('<div>').append(
-					$('<span>').text( wp.i18n.__('and', 'automatic-product-categories-for-woocommerce') ),
+			$conditionsList.append(
+				$('<li>').append(
+					$conditionObjectSelect,
 					$conditionSelect,
-					$('<button>').attr('type', 'button').addClass('button button-secondary php-apc-remove-condition').text( wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce') )
+					$('<button>').attr('type', 'button')
+						.addClass('berrypress-btn-icon php-apc-remove-condition')
+						.append($('<i>').addClass('berrypress-icon-close'))
+						.append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce')))
 				)
 			);
 			
@@ -71,35 +164,70 @@ jQuery(document).ready(function($) {
 			}
 		}
 		
-		$row.find('.column-conditions').append(
-			$('<button>').attr('type', 'button').addClass('button button-primary php-apc-add-condition').text( wp.i18n.__('Add Condition', 'automatic-product-categories-for-woocommerce') )
+		$conditionsList.append(
+			$('<li>').append(
+				$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-condition').text( wp.i18n.__('Add Condition', 'automatic-product-categories-for-woocommerce') )
+			)
 		);
 		
-		var selectedTerms = $row.find('.column-terms [data-json]').remove().attr('data-json');
-		selectedTerms = selectedTerms ? JSON.parse(selectedTerms) : {};
-		
-		$row.find('.column-terms').append(
-			Object.entries(window.php_auto_productcats.terms).filter( function(terms) {
-				return Object.values(terms[1].terms).length;
-			} ).map( function(terms) {
-				var $termsSelect = $('<select>').addClass('php-apc-condition-select').attr({
-						name: 'php_apc[' + ruleId + '][terms][' + terms[0]  + '][]',
-						multiple: true
-					}).append(
-						Object.entries(terms[1].terms).map( function(term) {
-							return $('<option>').attr('value', term[0]).text(term[1]);
-						} )
-					);
+		$row.find('.php-apc-list-actions').each(function() {
+			var $actionsList = $(this);
+			var selectedActions = $actionsList.attr('data-json');
+			var fieldsKey = $actionsList.hasClass('php-apc-list-actions-false') ? 'actions_false' : 'actions';
+			selectedActions = selectedActions ? JSON.parse(selectedActions) : ((fieldsKey == 'actions' && !$row.find('.php-apc-list-actions-false').attr('data-json')) ? [{}] : []);
+			
+			for (var i = 0; i < selectedActions.length; ++i) {
+				var $actionSelect = $('<select>').addClass('php-apc-select-action')
+										.attr('name', 'php_apc[' + ruleId + '][' + fieldsKey + '][action][' + i + ']')
+										.append(
+											Object.entries(window.php_auto_productcats.actions).map(function(item) {
+												return $('<option>').attr('value', item[0]).text(item[1].title);
+											})
+										);
 				
-				if (selectedTerms[terms[0]] && selectedTerms[terms[0]].length) {
-					$termsSelect.val(selectedTerms[terms[0]]);
-				}
-				return $('<label>').text( terms[1].title ).append($termsSelect);
-			} )
-		);
-		
+				var $itemSelect = $('<select>').attr('name', 'php_apc[' + ruleId + '][' + fieldsKey + '][itemId][' + i + ']');
+				
+				$actionsList.append(
+					$('<li>').append(
+						$actionSelect,
+						$itemSelect,
+						$('<button>').attr('type', 'button').addClass('berrypress-btn-icon php-apc-remove-action')
+							.append($('<i>').addClass('berrypress-icon-close'))
+							.append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce')))
+					)
+				);
+				
+				$actionSelect.val(selectedActions[i].action ?? $actionSelect.children().first().val()).trigger('change');
+				$itemSelect.val(selectedActions[i].itemId ?? $itemSelect.children().first().val()).trigger('change');
+			}
+			
+			
+			$actionsList.append(
+				$('<li>').append(
+					$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-action').text( wp.i18n.__('Add Action', 'automatic-product-categories-for-woocommerce') )
+				)
+			);
+		});
 	}
 	
+	$(document.body).on('click', '.php-apc-rules tr:has(.php-apc-settings-toggle)', function(ev) {
+		if ( $(ev.target).is('.php-apc-settings-toggle, :not(input, button, button *)') ) {
+			var $row = $(this), newState = !$row.hasClass('php-apc-active');
+			$row.add($row.next()).toggleClass('php-apc-active', newState);
+			
+			$row.find('h2').text(
+				$row.find('.php-apc-field-rule-name').toggleClass('hidden', !newState).val()
+			).toggleClass('hidden', newState);
+		}
+	});
+	
+	$(document.body).on('change', '.php-apc-rules .php-apc-select-action', function() {
+		$(this).next().empty().append(
+			Object.entries(window.php_auto_productcats.actions[$(this).val()].items).map(function(item) {
+				return $('<option>').attr('value', item[0]).text(item[1]);
+			})
+		);
+	});
 	
 	$(document.body).on('change', '.php-apc-rules .php-apc-condition-select', function() {
 		var $this = $(this);
@@ -107,8 +235,15 @@ jQuery(document).ready(function($) {
 		ruleId = fieldName.substring(8, fieldName.indexOf(']'));
 		conditionId = fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1);
 		
+		var allRuleConditionNotes = [];
+		$this.closest('fieldset').find('.php-apc-condition-select').each(function() {
+			allRuleConditionNotes.push( '.php-apc-condition-note-' + $(this).val() );
+		});
+		
+		$this.closest('fieldset').find('.php-apc-condition-note').addClass('hidden').filter(allRuleConditionNotes.join()).removeClass('hidden');
+		
 		var condition = window.php_auto_productcats.conditions[$this.val()];
-		$this.siblings(':not(button,span:first-child)').remove();
+		$this.siblings(':not(button,:first-child)').remove();
 		
 		var subControls = [];
 		
@@ -174,7 +309,7 @@ jQuery(document).ready(function($) {
 					subControls.push(
 						$('<select>').attr({
 								name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]',
-								multiple: entries.length > 2
+								className: 'php-apc-condition-select'
 						}).append(
 							entries.map( function(option) {
 								return $('<option>').attr('value', option[0]).text(option[1]);
@@ -249,7 +384,7 @@ jQuery(document).ready(function($) {
 		conditionId = fieldName.substring(fieldName.lastIndexOf('[', fieldName.length - 3) + 1, fieldName.length - 3);
 		
 		$this.next('select').remove();
-		var subCondition = window.php_auto_productcats.conditions[$this.siblings('select:first').val()].options[$this.val()];
+		var subCondition = window.php_auto_productcats.conditions[$this.prev().val()].options[$this.val()];
 		
 		$('<select>').attr({
 			name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]',
@@ -261,7 +396,7 @@ jQuery(document).ready(function($) {
 		).insertAfter($this);
 	});
 	
-	$('.php-apc-rules tbody tr:not(.php-apc-template)').each(function() {
+	$('.php-apc-rules tbody tr:not(.php-apc-template,.php-apc-rule-edit,.hidden)').each(function() {
 		initRow($(this));
 	});
 });

@@ -141,14 +141,10 @@ class RuleCondition {
 		if (!is_array($arr) || count($arr) != 3 || !is_array($arr[2]) || count($arr[2]) > 2 || !is_array($arr[2][0]) || (isset($arr[2][1]) && !is_array($arr[2][1]))) {
 			throw new \Exception();
 		}
-		$value = [ array_map('sanitize_text_field', $arr[2][0]) ];
-		if (count($arr[2]) == 2) {
-			$value[] = array_map('sanitize_text_field', $arr[2][1]);
-		}
 		return new RuleCondition(
-			sanitize_text_field($arr[0]),
-			sanitize_text_field($arr[1]),
-			$value
+			$arr[0],
+			$arr[1],
+			$arr[2]
 		);
 	}
 	
@@ -159,35 +155,35 @@ class RuleCondition {
 			
 			self::$types = [
 				'title' => [
-					'title' => __('Product title', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('title', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
 					'test' => function($condition, $product) {
 						return $condition->stringValueMatch($product->get_title());
 					}
 				],
 				'description' => [
-					'title' => __('Product description', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('description', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
 					'test' => function($condition, $product) {
 						return $condition->stringValueMatch($product->get_description());
 					}
 				],
 				'price' => [
-					'title' => __('Product price', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('price', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'currency',
 					'test' => function($condition, $product) {
 						return $condition->numberValueMatch($product->get_price());
 					}
 				],
 				'sales' => [
-					'title' => __('Product total sales', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('total sales', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'currency',
 					'test' => function($condition, $product) {
 						return $condition->numberValueMatch($product->get_total_sales());
 					}
 				],
 				'type' => [
-					'title' => __('Product type', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('type', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'select',
 					'options' => wc_get_product_types(),
 					'test' => function($condition, $product) {
@@ -195,7 +191,7 @@ class RuleCondition {
 					}
 				],
 				'created_days' => [
-					'title' => __('Days since product created', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('days since created', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'number',
 					'test' => function($condition, $product) {
 						$date = $product->get_date_created();
@@ -203,30 +199,38 @@ class RuleCondition {
 					}
 				],
 				'modified_days' => [
-					'title' => __('Days since product modified', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('days since modified', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'number',
 					'test' => function($condition, $product) {
 						$date = $product->get_date_modified();
 						return $date ? $condition->numberValueMatch((time() - $date->getTimestamp()) / 86400) : false;
 					}
 				],
+				'status' => [
+					'title' => __('status', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'select',
+					'options' => get_post_statuses(),
+					'test' => function($condition, $product) {
+						return $condition->listMatch($product->get_status());
+					}
+				],
 				'stock_status' => [
-					'title' => __('Product stock status', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('stock status', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'select',
 					'options' => wc_get_product_stock_status_options(),
 					'test' => function($condition, $product) {
-						return $condition->listMatch($product->get_stock_status());
+						return $product->get_manage_stock() && $condition->listMatch($product->get_stock_status());
 					}
 				],
 				'stock_quantity' => [
-					'title' => __('Product stock quantity', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('stock quantity', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'number',
 					'test' => function($condition, $product) {
-						return $condition->numberValueMatch($product->get_stock_quantity());
+						return $product->get_manage_stock() && $condition->numberValueMatch($product->get_stock_quantity());
 					}
 				],
 				'on_sale' => [
-					'title' => __('Product is on sale', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('is on sale', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'select',
 					'options' => [
 						'yes' => __('Yes', 'automatic-product-categories-for-woocommerce'),
@@ -237,7 +241,7 @@ class RuleCondition {
 					}
 				],
 				'attribute' => [
-					'title' => __('Product attribute value', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('attribute value', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'secondary_select',
 					'options' => array_map(function($attribute) {
 							return [
@@ -252,7 +256,7 @@ class RuleCondition {
 					
 				],
 				'meta' => [
-					'title' => __('Product meta field', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('meta field', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'secondary_string',
 					'options' => self::getProductMetaKeys(),
 					'test' => function($condition, $product) {
@@ -260,7 +264,7 @@ class RuleCondition {
 					}
 				],
 				'category' => [
-					'title' => __('Product category', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('category', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
 					'test' => function($condition, $product) {
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_cat', ['fields' => 'names'] ) as $categoryName ) {
@@ -272,7 +276,7 @@ class RuleCondition {
 					}
 				],
 				'tag' => [
-					'title' => __('Product tag', 'automatic-product-categories-for-woocommerce'),
+					'title' => __('tag', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
 					'test' => function($condition, $product) {
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_tag', ['fields' => 'names'] ) as $tagName ) {
@@ -293,6 +297,7 @@ class RuleCondition {
 	
 	private static function getProductMetaKeys() {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$result = $wpdb->get_col('SELECT DISTINCT meta_key FROM '.$wpdb->postmeta.' JOIN '.$wpdb->posts.' ON (ID=post_id) WHERE post_type="product" ORDER BY meta_key ASC');
 		return array_combine($result, $result);
 	}

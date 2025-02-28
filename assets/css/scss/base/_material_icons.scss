@@ -1,0 +1,52 @@
+@font-face {
+  font-family: "Material Symbols Rounded BerryPress";
+  font-style: normal;
+  font-weight: 400;
+  src: url("../font/MaterialSymbolsRounded.woff2") format("woff2");
+  font-display: block;
+ }
+
+// Icon list
+$icons :  "search",
+          "home",
+          "settings",
+          "favorite",
+          "shopping_cart",
+          "play_arrow",
+          "check",
+          "radio_button_checked",
+          "radio_button_unchecked",
+          "expand_more",
+          "close",
+          "error_outline",
+          "first_page",
+          "menu",
+          "help",
+          "star",
+          "filter_alt",
+          "lock",
+          "warning"
+;
+
+// Generate Icons
+
+[class^="berrypress-icon-"], [class*=" berrypress-icon-"] {
+  display    : inline-block;
+  font-style : unset !important;
+  visibility: hidden;
+  width: 1em;
+
+  &::before {
+    font-family : "Material Symbols Rounded BerryPress", sans-serif;
+    }
+  }
+.berrypress-font-loaded [class^="berrypress-icon-"], [class*=" berrypress-icon-"] {
+  visibility: visible;
+  width: auto;
+  }
+
+@each $icon in $icons {
+  i.berrypress-icon-#{$icon}::before {
+    content : $icon;
+    }
+  }

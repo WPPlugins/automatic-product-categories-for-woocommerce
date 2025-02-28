@@ -1,63 +1,210 @@
 /*!
-This file is part of Automatic Product Categories for WooCommerce. For copyright and licensing information, please see ../../license/license.txt
+This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
+ For licensing and copyright notices, please see ../../../license.txt. The SCSS source file is ./admin.scss
 */
+.berrypress-page h3 {
+  margin: 0;
+  color: #5A607F;
+  font-size: 12px;
+  font-weight: 500;
+}
+.berrypress-page table.php-apc-rules.berrypress-table {
+  margin-top: 15px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-template {
+  display: none;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit {
+  display: none;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit.php-apc-active {
+  display: table-row;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tr:not(.php-apc-rule-edit) {
+  cursor: pointer;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 5px;
+  margin-bottom: 30px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group h3 {
+  flex: 0 0 100px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group > .php-apc-rule-edit-settings {
+  flex: 1; /* Takes up remaining space, min 240px */
+  min-width: 240px;
+  max-width: 100%;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  border-radius: 8px;
+  position: relative;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group fieldset legend {
+  position: absolute;
+  top: -12px;
+  background-color: #fff;
+  padding: 0 10px;
+  margin-left: -10px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-label > .php-apc-rule-edit-settings {
+  border: 1px solid #e6e9f4;
+  padding: 25px 25px 15px;
+  min-height: 100px;
+  padding-top: 35px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-status {
+  padding-top: 30px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > *,
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > * {
+  margin-right: 4px;
+  margin-bottom: 4px;
+  vertical-align: middle;
+}
+.berrypress-page table.php-apc-rules.berrypress-table thead .check-column {
+  width: 70px;
+  border-bottom: 1px solid #d7dbec;
+}
+.berrypress-page table.php-apc-rules.berrypress-table thead .check-column input {
+  margin-left: 8px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tfoot .check-column {
+  width: 70px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tfoot .check-column input {
+  margin-left: 8px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tbody .check-column {
+  width: unset;
+  text-align: left;
+  vertical-align: middle;
+  padding: 0 0 0 12px !important;
+  border-bottom: 1px solid #d7dbec;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tbody .check-column label {
+  position: initial;
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tbody .check-column input {
+  margin: -5px 0 0;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tbody .check-column button {
+  display: inline-block;
+  text-align: center;
+}
+.berrypress-page table.php-apc-rules.berrypress-table th > button.php-apc-settings-toggle {
+  pointer-events: none;
+}
+.berrypress-page table.php-apc-rules.berrypress-table tr.php-apc-active .php-apc-settings-toggle .berrypress-icon-expand_more {
+  transform: scale(-1);
+}
+.berrypress-page table.php-apc-rules.berrypress-table .column-status .php-apc-rule-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+  background-color: #f0142f;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .column-status .php-apc-rule-status-enabled::before {
+  background-color: #21d59b;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .column-primary {
+  min-width: 100px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .column-primary input {
+  width: 100%;
+  min-width: 100%;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .column-action button {
+  margin-bottom: 5px;
+}
+@media (max-width: 620px) {
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-settings fieldset legend {
+    position: relative;
+  }
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-settings fieldset legend select,
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-settings fieldset legend input[type=text] {
+    width: 60px;
+  }
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-settings select,
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-settings input[type=text] {
+    width: 100%;
+  }
+}
+.berrypress-page:has(.berrypress-table-small) button.toggle-row {
+  display: none !important;
+}
+.berrypress-page:has(.berrypress-table-small) .tablenav.top .actions {
+  display: block !important;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small {
+  display: block;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tfoot,
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small thead {
+  display: none; /* Hide table headers on mobile */
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td:empty {
+  display: none !important;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-rule-edit.php-apc-active,
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody,
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr {
+  display: block;
+  width: 100% !important;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody tr th.check-column {
+  width: 60px !important;
+  display: inline-block;
+  border-bottom: 1px solid #f5f6fa;
+  padding: 15px 0 0 15px !important;
+  height: 45px;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody td.column-name {
+  min-width: 180px;
+  width: calc(100% - 100px) !important;
+  display: inline-block;
+  height: 45px;
+  padding: 15px 5px 0 15px;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody td.column-name h2 {
+  line-height: 30px;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-rule-edit,
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.hidden,
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-template {
+  display: none;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-rule-edit td {
+  flex-direction: column;
+  background-color: rgba(250, 251, 253, 0.6588235294);
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-rule-edit td fieldset legend {
+  background-color: rgba(250, 251, 253, 0.6588235294);
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 8px 15px;
+  border-bottom: 1px solid #f5f6fa;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action {
+  border-color: #e6e9f4;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action button {
+  margin-right: 4px;
+}
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td::before {
+  display: none;
+}
 
-table.php-apc-rules {
-	width: auto;
-	min-width: 100%;
-}
-table.php-apc-rules .column-enable label {
-	display: block;
-}
-table.php-apc-rules .column-conditions > div > span:first-child {
-	font-weight: bold;
-	text-transform: uppercase;
-	line-height: 2;
-}
-table.php-apc-rules .column-conditions > div:first-child .php-apc-remove-condition, table.php-apc-rules .column-conditions > div:first-child > span:first-child {
-	display: none;
-}
-table.php-apc-rules .php-apc-template {
-	display: none;
-}
-table.php-apc-rules .check-column label {
-	top: 8px;
-}
-table.php-apc-rules .column-enable {
-	width: 200px;
-}
-table.php-apc-rules .column-conditions > div {
-	border-bottom: 1px solid #c3c4c7;
-	padding: 1em 0;
-	display: flex;
-	align-items: flex-start;
-	gap: 0.67em;
-	flex-wrap: wrap
-}
-table.php-apc-rules .column-conditions > div > * {
-	
-}
-table.php-apc-rules .column-conditions select {
-	max-height: 120px;
-}
-table.php-apc-rules .column-conditions > button {
-	margin-top: 1em;
-}
-table.php-apc-rules .column-terms {
-	width: 200px;
-}
-table.php-apc-rules .column-terms label {
-	display: block;
-}
-table.php-apc-rules .column-terms label select {
-	display: block;
-	max-height: 120px;
-	margin-top: 0.33em;
-}
-table.php-apc-rules .column-remove {
-	width: 100px;
-	text-align: right;
-}
-@media (max-width: 1399px) {
-	
-}
+/*# sourceMappingURL=admin.css.map */
