@@ -1,14 +1,22 @@
 @use "../global" as *;
 
 .berrypress-sidebar {
-  display: flex;
-  flex-direction: column;
   width: 220px;
   background: $background-color;
   padding: 20px;
   border-right: 1px solid $gray-2;
-  overflow-y: auto;
-  transition: transform 0.3s ease-in-out;
+  transition: transform 0.3s  ease-in-out;
+  position: sticky;
+  top: 32px;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+
+  .berrypress-sidebar-content {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    height: 100%;
+    }
 
   .berrypress-menu {
     list-style: none;

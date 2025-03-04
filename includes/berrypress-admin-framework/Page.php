@@ -40,22 +40,24 @@ abstract class Page {
         <div class="berrypress-main">
             <!-- Sidebar -->
             <aside id="berrypress-sidebar" class="berrypress-sidebar">
-                <div class="berrypress-sidebar-header">
-                    <h2>Rules</h2>
-                    <button id="berrypress-toggle-sidebar" class="berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-first_page" aria-hidden="true"></i></button>
-                </div>
-                <ul class="berrypress-menu">
-                    <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
-                    <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i>Leave a Review</a></li>
-                    <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i>Support</a></li>
-                </ul>
-
-                <div class="berrypress-upgrade-box">
-                    <div>
-                        <i class="berrypress-icon-lock"></i>
-                        <h4>Unlock More Features!</h4>
-                        <ul><li>Get ready for premium enhancements coming soon.</li></ul>
-                        <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary">Stay Tuned for Pro</a>
+                <div class="berrypress-sidebar-content">
+                    <div class="berrypress-sidebar-header">
+                        <h2>Rules</h2>
+                        <button id="berrypress-toggle-sidebar" class="berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-first_page" aria-hidden="true"></i></button>
+                    </div>
+                    <ul class="berrypress-menu">
+                        <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
+                        <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i>Leave a Review</a></li>
+                        <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i>Support</a></li>
+                    </ul>
+    
+                    <div class="berrypress-upgrade-box">
+                        <div>
+                            <i class="berrypress-icon-lock"></i>
+                            <h4>Unlock More Features!</h4>
+                            <ul><li>Get ready for premium enhancements coming soon.</li></ul>
+                            <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary">Stay Tuned for Pro</a>
+                        </div>
                     </div>
                 </div>
             </aside>

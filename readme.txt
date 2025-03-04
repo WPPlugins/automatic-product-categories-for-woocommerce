@@ -4,7 +4,7 @@ Tags: ecommerce, product categories
 Requires at least: 6.0
 Tested up to: 6.7.2
 Requires PHP: 7.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,7 +25,10 @@ This plugin can be installed under Plugins > Add New Plugin, either by searching
 
 == Changelog ==
 
-=== 1.0.9 ===
+=== 1.1.1 ===
+- Styling fix
+
+=== 1.1.0 ===
 
 - Completely refreshed plugin UI.
 - Refactored logic, removed unnecessary code, improved error handling.

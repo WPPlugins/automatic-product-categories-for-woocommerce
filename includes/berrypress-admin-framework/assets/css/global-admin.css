@@ -553,11 +553,6 @@ i.berrypress-icon-warning::before {
   flex-wrap: wrap;
   box-sizing: border-box;
 }
-@media (min-width: 1200px) {
-  .berrypress-header {
-    position: sticky;
-  }
-}
 @media (max-width: 1200px) {
   .berrypress-header .berrypress-header-left {
     justify-content: center;
@@ -628,14 +623,21 @@ i.berrypress-icon-warning::before {
 }
 
 .berrypress-sidebar {
-  display: flex;
-  flex-direction: column;
   width: 220px;
   background: #FEFEFE;
   padding: 20px;
   border-right: 1px solid #e6e9f4;
-  overflow-y: auto;
   transition: transform 0.3s ease-in-out;
+  position: sticky;
+  top: 32px;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+}
+.berrypress-sidebar .berrypress-sidebar-content {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: 100%;
 }
 .berrypress-sidebar .berrypress-menu {
   list-style: none;
@@ -748,14 +750,13 @@ i.berrypress-icon-warning::before {
   background: #FEFEFE;
   position: relative;
   top: 0;
-  height: calc(100vh - 32px);
-  overflow-y: hidden;
+  height: 100%;
+  min-height: calc(100vh - 32px);
 }
 
 .berrypress-main {
   display: flex;
   flex: 1;
-  height: calc(100vh - 122px);
 }
 
 .berrypress-content {

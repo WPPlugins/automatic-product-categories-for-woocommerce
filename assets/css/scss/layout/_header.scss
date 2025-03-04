@@ -13,9 +13,6 @@
   flex-wrap: wrap;
   box-sizing: border-box;
 
-    @media (min-width: 1200px) {
-    position: sticky;
-    }
 
     @media (max-width: 1200px) {
       .berrypress-header-left {
