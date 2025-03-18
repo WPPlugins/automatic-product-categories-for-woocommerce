@@ -4,29 +4,5 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 */
 
 // Import global settings
-@use "../../../../assets/css/scss/global" as * ;
 
-// Import abstracts (variables, mixins, functions)
-@use "../../../../assets/css/scss/abstracts/variables";
-@use "../../../../assets/css/scss/abstracts/mixins";
-@use "../../../../assets/css/scss/abstracts/functions";
-
-// Import base styles
-@use "../../../../assets/css/scss/base/reset";
-@use "../../../../assets/css/scss/base/typography";
-@use "../../../../assets/css/scss/base/material_icons";
-
-// Import component styles
-@use "../../../../assets/css/scss/components/buttons";
-@use "../../../../assets/css/scss/components/forms";
-@use "../../../../assets/css/scss/components/modals";
-@use "../../../../assets/css/scss/components/table";
-@use "../../../../assets/css/scss/components/notices";
-
-// Import layout styles
-@use "../../../../assets/css/scss/layout/header";
-@use "../../../../assets/css/scss/layout/footer";
-@use "../../../../assets/css/scss/layout/sidebar";
-@use "../../../../assets/css/scss/layout/content";
-
-@use "../../../../assets/css/scss/pages/body";
+@use "../../../../assets/css/scss/base/menu_item";

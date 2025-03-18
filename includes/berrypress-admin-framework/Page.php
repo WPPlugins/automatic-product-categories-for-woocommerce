@@ -48,6 +48,7 @@ abstract class Page {
                     <ul class="berrypress-menu">
                         <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
                         <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i>Leave a Review</a></li>
+                        <li><a href="https://berrypress.co/docs/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-library_books"></i>Documentation</a></li>
                         <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i>Support</a></li>
                     </ul>
     

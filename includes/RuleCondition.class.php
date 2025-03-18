@@ -22,6 +22,7 @@ class RuleCondition {
 		
 		switch ($types[$type]['type']) {
 			case 'string':
+			case 'item_string':
 			case 'secondary_string':
 				$allowedMatchTypes = ['exact', 'exacti', 'notexact', 'notexacti', 'contains', 'containsi', 'notcontains', 'notcontainsi'];
 				break;
@@ -48,6 +49,10 @@ class RuleCondition {
 	
 	function getValue() {
 		return isset($this->values[0]) ? $this->values[0] : null;
+	}
+	
+	function hasExclusiveMatchType() {
+		return substr($this->matchType, 0, 3) == 'not';
 	}
 	
 	function isSatisfiedBy($product) {
@@ -153,7 +158,25 @@ class RuleCondition {
 			$attributes = wc_get_attribute_taxonomies();
 			$attributes = array_column($attributes, null, 'attribute_id');
 			
-			self::$types = [
+			// translators: %1$s = condition name, %2$s = field name, %3$s = creation/modification date, %4$s = product creation/modification
+			$dateRuleNote = __( 'The "%1$s" condition is based on the %2$s product field. This field may not always reflect the actual %3$s, for example if it is edited by the user. Evaluation of this condition includes fractional days (at seconds resolution). For example, if 3 days and 6 hours have elapsed since %4$s, this is evaluated as 3.25 days. A rule with value "greater than 3" would be applied, while a rule with value "equal to 3" would not.', 'automatic-product-categories-for-woocommerce' );
+			$daysSinceCreated = __('days since created', 'automatic-product-categories-for-woocommerce');
+			$daysSinceModified = __('days since modified', 'automatic-product-categories-for-woocommerce');
+
+			$categoriesTagsNote = __(
+				'Category & Tag Matching Rules: 
+ 1) Include - Matches only if the product has a category that exactly matches the provided string. 
+ 2) Include (case-insensitive) - Same as "Include," but ignores case sensitivity. 
+ 3) Do not include - Matches products that do not have any categories or tags that fully match the provided string. 
+ 4) Do not include (case-insensitive) - Same as "Do not include," but ignores case sensitivity. 
+ 5) Include one or more containing - Matches if at least one of the product\'s categories contains the provided string (not necessarily an exact match). 
+ 6) Include one or more containing (case-insensitive) - Same as "Include one or more containing," but ignores case sensitivity. 
+ 7) Do not include any containing - Matches products that do not have any categories or tags containing the provided string. 
+ 8) Do not include any containing (case-insensitive) - Same as "Do not include any containing," but ignores case sensitivity. 
+ Click on the note to open documentation.',
+				'automatic-product-categories-for-woocommerce'
+			);
+			self::$types = apply_filters('automatic_product_categories_rule_conditions', [
 				'title' => [
 					'title' => __('title', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
@@ -191,20 +214,36 @@ class RuleCondition {
 					}
 				],
 				'created_days' => [
-					'title' => __('days since created', 'automatic-product-categories-for-woocommerce'),
+					'title' => $daysSinceCreated,
 					'type' => 'number',
 					'test' => function($condition, $product) {
 						$date = $product->get_date_created();
 						return $date ? $condition->numberValueMatch((time() - $date->getTimestamp()) / 86400) : false;
-					}
+					},
+					'note' => sprintf(
+						$dateRuleNote,
+						$daysSinceCreated,
+						'date_created',
+						__('creation date', 'automatic-product-categories-for-woocommerce'),
+						__('product creation', 'automatic-product-categories-for-woocommerce'),
+					),
+					'documentation' => 'https://berrypress.co/docs/automatic-product-categories-for-woocommerce/conditions#numeric-comparisons'
 				],
 				'modified_days' => [
-					'title' => __('days since modified', 'automatic-product-categories-for-woocommerce'),
+					'title' => $daysSinceModified,
 					'type' => 'number',
 					'test' => function($condition, $product) {
 						$date = $product->get_date_modified();
 						return $date ? $condition->numberValueMatch((time() - $date->getTimestamp()) / 86400) : false;
-					}
+					},
+					'note' => sprintf(
+						$dateRuleNote,
+						$daysSinceModified,
+						'date_modified',
+						__('modification date', 'automatic-product-categories-for-woocommerce'),
+						__('product modification', 'automatic-product-categories-for-woocommerce')
+					),
+					'documentation' => 'https://berrypress.co/docs/automatic-product-categories-for-woocommerce/conditions#numeric-comparisons'
 				],
 				'status' => [
 					'title' => __('status', 'automatic-product-categories-for-woocommerce'),
@@ -264,35 +303,47 @@ class RuleCondition {
 					}
 				],
 				'category' => [
-					'title' => __('category', 'automatic-product-categories-for-woocommerce'),
-					'type' => 'string',
+					'title' => __('category names', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'item_string',
 					'test' => function($condition, $product) {
+						$allMustMatch = $condition->hasExclusiveMatchType();
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_cat', ['fields' => 'names'] ) as $categoryName ) {
 							if ( $condition->stringValueMatch($categoryName) ) {
-								return true;
+								if (!$allMustMatch) {
+									return true;
+								}
+							} else if ($allMustMatch) {
+								return false;
 							}
 						}
-						return false;
-					}
+						return $allMustMatch;
+					},
+					'note' => $categoriesTagsNote,
+					'documentation' => 'https://berrypress.co/docs/automatic-product-categories-for-woocommerce/conditions#category-taxonomy-comparisons'
 				],
 				'tag' => [
-					'title' => __('tag', 'automatic-product-categories-for-woocommerce'),
-					'type' => 'string',
+					'title' => __('tag names', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'item_string',
 					'test' => function($condition, $product) {
+						$allMustMatch = $condition->hasExclusiveMatchType();
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_tag', ['fields' => 'names'] ) as $tagName ) {
 							if ( $condition->stringValueMatch($tagName) ) {
-								return true;
+								if (!$allMustMatch) {
+									return true;
+								}
+							} else if ($allMustMatch) {
+								return false;
 							}
 						}
-						return false;
-					}
+						return $allMustMatch;
+					},
+					'note' => $categoriesTagsNote,
+					'documentation' => 'https://berrypress.co/docs/automatic-product-categories-for-woocommerce/conditions#category-taxonomy-comparisons'
 				],
-			];
+			]);
 		}
 		
-		return array_map(function($type) {
-			return array_diff_key($type, ['test']);
-		}, self::$types);
+		return self::$types;
 	}
 	
 	private static function getProductMetaKeys() {

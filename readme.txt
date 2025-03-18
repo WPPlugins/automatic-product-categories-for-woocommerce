@@ -4,7 +4,7 @@ Tags: ecommerce, product categories
 Requires at least: 6.0
 Tested up to: 6.7.2
 Requires PHP: 7.0
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -24,6 +24,13 @@ This plugins adds an "Automatic Categories" item to the Products menu in the Wor
 This plugin can be installed under Plugins > Add New Plugin, either by searching for the plugin title or by downloading the plugin zip file and uploading it via the Upload Plugin feature.
 
 == Changelog ==
+
+=== 1.1.2 ===
+- Fix: Limit submitted rule fields to prevent exceeding PHP max_input_vars
+- Change: Update menu item
+- Add documentation tooltips
+- Update: Rename condition matches and adjust “not” condition behavior to resolve confusion with category/tag conditions
+- Update: Rename condition comparison options
 
 === 1.1.1 ===
 - Styling fix

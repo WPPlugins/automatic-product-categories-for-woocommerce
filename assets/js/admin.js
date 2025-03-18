@@ -3,6 +3,29 @@ This file is part of Automatic Product Categories for WooCommerce. For copyright
 */
 
 jQuery(document).ready(function($) {
+	$('form:has(.php-apc-rules)').on('submit', function(ev) {
+		var $form = $(this);
+		var $newForm = $('<form>').attr('method', 'post');
+		$newForm.append( $form.find('input[name^="_"], input[name="php_apc_update"]').clone() );
+		
+		if (ev.submitter && ev.submitter.name) {
+			$newForm.append(
+				$('<input>').attr({type: 'hidden', name: ev.submitter.name}).val(ev.submitter.value)
+			);
+		}
+
+		var $rows = $form.find('tbody > tr');
+		for (var i = 0; i < $rows.length; i += 3) {
+			$newForm.append(
+				$('<input>').attr({type: 'hidden', name: 'php_apc_chunks[]'}).val( $rows.eq(i).add($rows.eq(i + 1)).find(':input').serialize() )
+			);
+		}
+
+		$newForm.appendTo(document.body).submit().remove();
+
+		return false;
+	});
+
 	$('.php-apc-add-rule').on('click', function() {
 		$('.php-apc-rules tbody > tr.no-items:first').hide();
 		var $newRow = $('.php-apc-rules tbody > tr:not(.no-items):first');
@@ -277,6 +300,34 @@ jQuery(document).ready(function($) {
 						})
 					);
 					break;
+				case 'item_string':
+					// translators: %s = match type (example: "is exactly")
+					var caseInsensitiveLabel = wp.i18n.__('%s (case-insensitive)', 'automatic-product-categories-for-woocommerce');
+					subControls.push(
+						$('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']').append(
+							[
+								['exact', wp.i18n.__('include', 'automatic-product-categories-for-woocommerce')],
+								['exacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('include', 'automatic-product-categories-for-woocommerce'))],
+								['notexact', wp.i18n.__('do not include', 'automatic-product-categories-for-woocommerce')],
+								['notexacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('do not include', 'automatic-product-categories-for-woocommerce'))],
+								['contains', wp.i18n.__('include one or more containing', 'automatic-product-categories-for-woocommerce')],
+								['containsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('include one or more containing', 'automatic-product-categories-for-woocommerce'))],
+								['notcontains', wp.i18n.__('do not include any containing', 'automatic-product-categories-for-woocommerce')],
+								['notcontainsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('do not include any containing', 'automatic-product-categories-for-woocommerce'))],
+							].map( function(option) {
+								return $('<option>').attr('value', option[0]).text(option[1]);
+							} )
+						),
+						$('<input>').attr({
+							type: 'text',
+							name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]'
+						}),
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
+						})
+					);
+					break;
 				case 'number':
 				case 'currency':
 					subControls.push(
@@ -369,6 +420,27 @@ jQuery(document).ready(function($) {
 					);
 					break;
 				
+			}
+			
+			if (condition.note) {
+				subControls.push(
+					$('<a>')
+						.attr({
+							href: condition.documentation || '#',
+							target: '_blank',
+							'data-tooltip': condition.note
+						})
+						.addClass('php-apc-doc-note')
+						.append(
+							$('<span>')
+								.addClass('berrypress-visually-hidden')
+								.text(wp.i18n.__('Note', 'automatic-product-categories-for-woocommerce'))
+						)
+						.append(
+							$('<i>')
+								.addClass('berrypress-icon-question_mark')
+						)
+				);
 			}
 			
 			$this.after(subControls);

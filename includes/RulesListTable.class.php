@@ -100,13 +100,6 @@ class RulesListTable extends \WP_List_Table {
 								</label>
 							</legend>
 							<ul class="php-apc-list-conditions" data-json="<?php if ($ruleArray['conditions']) echo(esc_attr(wp_json_encode($ruleArray['conditions']))); ?>"></ul>
-							
-							<p class="php-apc-condition-note berrypress-text-secondary php-apc-condition-note-created_days hidden">
-								<?php esc_html_e('The "Days since product created" condition is based on the date_created product field. This field may not always reflect the actual creation date, for example if it is edited by the user. Evaluation of this condition includes fractional days (at seconds resolution). For example, if 3 days and 6 hours have elapsed since product creation, this is evaluated as 3.25 days. A rule with value "greater than 3" would be applied, while a rule with value "equal to 3" would not.', 'automatic-product-categories-for-woocommerce'); ?>
-							</p>
-							<p class="php-apc-condition-note berrypress-text-secondary php-apc-condition-note-modified_days hidden">
-								<?php esc_html_e('The "Days since product modified" condition is based on the date_modified product field. This field may not always reflect the actual modification date, for example if it is edited by the user. Evaluation of this condition includes fractional days (at seconds resolution). For example, if 3 days and 6 hours have elapsed since product modification, this is evaluated as 3.25 days. A rule with value "greater than 3" would be applied, while a rule with value "equal to 3" would not.', 'automatic-product-categories-for-woocommerce'); ?>
-							</p>
 						</fieldset>
 					</div>
 				</div>

@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.1.1
+ * Version:           1.1.2
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,7 +15,7 @@
 namespace Penthouse\AutomaticProductCategories;
 
 class AutomaticProductCategories {
-	const VERSION = '1.1.1', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.1.2', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [];
@@ -38,7 +38,34 @@ class AutomaticProductCategories {
 	}
 	
 	public function onAdminMenu() {
-		add_submenu_page('edit.php?post_type=product', __('Automatic Product Categories for WooCommerce', 'automatic-product-categories-for-woocommerce'), __('Automatic Categories', 'automatic-product-categories-for-woocommerce'), self::ADMIN_CAPABILITY, 'automatic-product-categories-for-woocommerce', [new AdminPage(), 'render']);
+
+        add_menu_page(
+	        __('Automatic Product Categories for WooCommerce', 'automatic-product-categories-for-woocommerce'),
+	        __('BerryPress', 'automatic-product-categories-for-woocommerce'),
+	        self::ADMIN_CAPABILITY,
+	        'berrypress',
+	        '',
+            'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iV2Fyc3R3YV8xIiBkYXRhLW5hbWU9IldhcnN0d2EgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTguNjkgNTkuOTYiPgogIDxwYXRoIGQ9Ik0xOC43Myw1Mi40NnYtNy4zN2MwLTIuMzgtLjY3LTQuNzEtMS44NC02LjM3bC0yLjg2LTQuMDktMy4yNS00LjY0LDMuMjUtNC42NCwyLjg2LTQuMDljMS4xNy0xLjY3LDEuODQtMy45OSwxLjg0LTYuMzd2LTcuMzdjMC0yLjcyLjYzLTUuMjcsMS43Mi03LjVoLTUuMzljLTIuOSwwLTUuMjQsMi4zNS01LjI0LDUuMjR2Ny43NGMwLDEuOTQtLjYsMy44NC0xLjcxLDUuNDNMMCwyOS45OGw4LjEsMTEuNTZjMS4xMiwxLjU5LDEuNzEsMy40OSwxLjcxLDUuNDN2Ny43NGMwLDIuOSwyLjM1LDUuMjQsNS4yNCw1LjI0aDUuMzljLTEuMS0yLjIzLTEuNzItNC43OC0xLjcyLTcuNVoiIHN0eWxlPSJmaWxsOiAjRkZGRkZGOyIvPgogIDxwYXRoIGQ9Ik01MS4wOSwyOWMzLjE5LTMuMDgsNS4xNy03LjMyLDUuMTctMTEuOTlDNTYuMjUsNy42Myw0OC4zMSwwLDM4LjU0LDBoLTUuODVjLTMuMjQsMC01Ljg2LDMuMzYtNS44Niw3LjV2Ny4zN2MwLDQuMDYtMS4xNyw3Ljk4LTMuMywxMS4wMmwtMi44Niw0LjA5LDIuODYsNC4wOWMyLjEzLDMuMDQsMy4zLDYuOTYsMy4zLDExLjAydjcuMzdjMCw0LjE0LDIuNjIsNy41LDUuODYsNy41aDguMjhjOS43NywwLDE3LjcxLTcuNjMsMTcuNzEtMTcuMDEsMC01Ljc3LTMuMDEtMTAuODgtNy42LTEzLjk1WiIgc3R5bGU9ImZpbGw6ICNGRkZGRkY7Ii8+Cjwvc3ZnPg==',
+            59
+        );
+
+		// Remove the "BerryPress" submenu item
+		add_action('admin_menu', function () {
+			remove_submenu_page('berrypress', 'berrypress');
+		}, 999);
+
+
+		// Add submenu item for Automatic Product Categories
+		add_submenu_page(
+			'berrypress',
+			__('Automatic Product Categories', 'automatic-product-categories-for-woocommerce'),
+			__('Automatic Product Categories', 'automatic-product-categories-for-woocommerce'),
+			self::ADMIN_CAPABILITY,
+			'automatic-product-categories-for-woocommerce',
+			[new AdminPage(), 'render'],
+			1
+		);
+
 	}
 	
 	public function runRuleAjax() {
@@ -68,10 +95,12 @@ class AutomaticProductCategories {
 	
 	public function onCurrentScreen($screen) {
 
-		if ( $screen->id == 'product_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
+		wp_enqueue_style('berrypress_global_admin', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin.css', __FILE__), null, self::VERSION);
+
+		if ( $screen->id == 'berrypress_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
 
 			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin.css', __FILE__), null, self::VERSION);
-			wp_enqueue_style('berrypress_global_admin', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin.css', __FILE__), null, self::VERSION);
+			wp_enqueue_style('berrypress_global_admin_page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page.css', __FILE__), null, self::VERSION);
 			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.js', __FILE__), ['wp-i18n'], self::VERSION, true);
 			wp_set_script_translations('php_auto_productcats_admin', 'automatic-product-categories-for-woocommerce');
 
@@ -131,9 +160,19 @@ class AutomaticProductCategories {
 		$rules = [];
 		$rulesToRun = [];
 		
-		if (isset($_POST['php_apc'])) {
+		if (isset($_POST['php_apc_chunks']) && is_array($_POST['php_apc_chunks'])) {
+			$submittedData = [];
+			foreach ($_POST['php_apc_chunks'] as $chunkString) {
+				parse_str($chunkString, $chunk);
+				$submittedData = array_merge($submittedData, $chunk['php_apc'] ?? []);
+			}
+		} else if (isset($_POST['php_apc']) && is_array($_POST['php_apc'])) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the ruleFromArray() function handles unslashing/sanitization
-			foreach ($_POST['php_apc'] as $ruleId => $ruleData) {
+			$submittedData = $_POST['php_apc'];
+		}
+
+		if (isset($submittedData)) {
+			foreach ($submittedData as $ruleId => $ruleData) {
 				if (!$ruleId) {
 					continue;
 				}
