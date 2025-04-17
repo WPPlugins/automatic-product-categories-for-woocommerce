@@ -8,9 +8,9 @@ jQuery(document).ready(function($) {
 		var $newForm = $('<form>').attr('method', 'post');
 		$newForm.append( $form.find('input[name^="_"], input[name="php_apc_update"]').clone() );
 		
-		if (ev.submitter && ev.submitter.name) {
+		if (ev.originalEvent.submitter && ev.originalEvent.submitter.name) {
 			$newForm.append(
-				$('<input>').attr({type: 'hidden', name: ev.submitter.name}).val(ev.submitter.value)
+				$('<input>').attr({type: 'hidden', name: ev.originalEvent.submitter.name}).val(ev.originalEvent.submitter.value)
 			);
 		}
 

@@ -5,13 +5,23 @@ abstract class Page {
 	
 	function render() {
 		$this->header();
+		do_action('berrypress_admin_page_before_body', $this);
 		$this->body();
+		do_action('berrypress_admin_page_after_body', $this);
 		$this->footer();
 	}
 	
 	function header() {
 
     $logo = plugin_dir_url(dirname(__DIR__)) . 'assets/img/logo.svg';
+	$nav = apply_filters('berrypress_admin_page_nav', [
+		[
+			'link' => '?page='.rawurlencode($_GET['page']),
+			'icon' => 'berrypress-icon-filter_alt',
+			'title' => __('Rules', 'automatic-product-categories-for-woocommerce'),
+			'active' => true
+		]
+	]);
 ?>
     <div class="berrypress-settings-container">
 
@@ -20,11 +30,16 @@ abstract class Page {
                 <img src="<?php
                 // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage
                 echo esc_url($logo);
-                ?>" alt="BerryPress Logo">
+                ?>" alt="Automatic Product Categories Logo">
                 <span class="berrypress-logo">Automatic Product Categories</span>
             </a>
             <nav class="berrypress-nav">
-                <a class="active" href="#"><i class="berrypress-icon-filter_alt"></i> Rules</a>
+				<?php foreach ($nav as $navItem) { ?>
+                <a<?php if ($navItem['active'] ?? false) { ?> class="active"<?php } ?> href="<?php echo(esc_url($navItem['link'])); ?>">
+					<i class="<?php echo(esc_attr($navItem['icon'])); ?>"></i>
+					<?php echo(esc_html($navItem['title'])); ?>
+				</a>
+				<?php } ?>
             </nav>
             <div class="berrypress-header-right">
                 <a class="berrypress-help-btn" href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/">
@@ -54,7 +69,7 @@ abstract class Page {
     
                     <div class="berrypress-upgrade-box">
                         <div>
-                            <i class="berrypress-icon-lock"></i>
+                            <i class="berrypress-icon-filled berrypress-icon-lock"></i>
                             <h4>Unlock More Features!</h4>
                             <ul><li>Get ready for premium enhancements coming soon.</li></ul>
                             <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary">Stay Tuned for Pro</a>

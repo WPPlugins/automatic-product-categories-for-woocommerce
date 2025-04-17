@@ -51,8 +51,12 @@
       i::before {
         vertical-align: middle;
         }
-
       }
+
+    a:hover, a:hover i {
+      color: $primary-color;
+      }
+
 
   a.active::after {
       height: 2px;
@@ -82,10 +86,15 @@
     i::before {
       vertical-align: middle;
       }
-
     &:not(.last) {
       margin-right: 8px;
       }
 
     }
+
+
+  a:hover, a:hover i {
+    color: $primary-color;
+    }
+
   }

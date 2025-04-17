@@ -5,4 +5,6 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 
 // Import global settings
 
+@use "../../../../assets/css/scss/base/material_icons";
 @use "../../../../assets/css/scss/base/menu_item";
+@use "../../../../assets/css/scss/components/notices";

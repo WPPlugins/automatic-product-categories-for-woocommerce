@@ -20,9 +20,10 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 // Import component styles
 @use "../../../../assets/css/scss/components/buttons";
 @use "../../../../assets/css/scss/components/forms";
+@use "../../../../assets/css/scss/components/form_fields";
 @use "../../../../assets/css/scss/components/modals";
 @use "../../../../assets/css/scss/components/table";
-@use "../../../../assets/css/scss/components/notices";
+//@use "../../../../assets/css/scss/components/notices"; // moved to global
 @use "../../../../assets/css/scss/components/tooltips";
 
 // Import layout styles
@@ -30,5 +31,8 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 @use "../../../../assets/css/scss/layout/footer";
 @use "../../../../assets/css/scss/layout/sidebar";
 @use "../../../../assets/css/scss/layout/content";
-
+@use "../../../../assets/css/scss/layout/spacing";
 @use "../../../../assets/css/scss/pages/body";
+
+// License
+@use "../../../../assets/css/scss/license/license_form";

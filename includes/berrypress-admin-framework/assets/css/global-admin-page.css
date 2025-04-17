@@ -32,6 +32,7 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 }
 .berrypress-page .screen-reader-shortcut {
   position: absolute;
+  top: -1000em;
 }
 
 .berrypress-page #wpcontent {
@@ -98,6 +99,10 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
   src: url("../font/MaterialSymbolsRounded.woff2") format("woff2");
   font-display: block;
 }
+.berrypress-icon-filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
 [class^=berrypress-icon-], [class*=" berrypress-icon-"] {
   display: inline-block;
   font-style: unset !important;
@@ -123,18 +128,6 @@ i.berrypress-icon-home::before {
 
 i.berrypress-icon-settings::before {
   content: "settings";
-}
-
-i.berrypress-icon-favorite::before {
-  content: "favorite";
-}
-
-i.berrypress-icon-shopping_cart::before {
-  content: "shopping_cart";
-}
-
-i.berrypress-icon-play_arrow::before {
-  content: "play_arrow";
 }
 
 i.berrypress-icon-check::before {
@@ -177,10 +170,6 @@ i.berrypress-icon-star::before {
   content: "star";
 }
 
-i.berrypress-icon-filter_alt::before {
-  content: "filter_alt";
-}
-
 i.berrypress-icon-lock::before {
   content: "lock";
 }
@@ -195,6 +184,22 @@ i.berrypress-icon-library_books::before {
 
 i.berrypress-icon-question_mark::before {
   content: "question_mark";
+}
+
+i.berrypress-icon-key_vertical::before {
+  content: "key_vertical";
+}
+
+i.berrypress-icon-check_circle::before {
+  content: "check_circle";
+}
+
+i.berrypress-icon-play_arrow::before {
+  content: "play_arrow";
+}
+
+i.berrypress-icon-filter_alt::before {
+  content: "filter_alt";
 }
 
 .berrypress-page input[type=submit].berrypress-btn,
@@ -302,6 +307,38 @@ i.berrypress-icon-question_mark::before {
   content: "check";
 }
 
+.berrypress-form-vertical .berrypress-field-wrapper {
+  margin-bottom: 10px;
+}
+
+.berrypress-inline-error {
+  background-color: #ffe6e6;
+  color: #f0142f;
+  padding: 8px 15px;
+  border-radius: 5px;
+  line-height: 1.4em;
+}
+.berrypress-inline-error i {
+  margin-right: 5px;
+  line-height: 16px;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.berrypress-inline-success {
+  background-color: #def2e6;
+  padding: 8px 15px;
+  border-radius: 5px;
+  color: #098f43;
+  line-height: 1.4em;
+}
+.berrypress-inline-success i {
+  margin-right: 5px;
+  line-height: 16px;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
 .berrypress-field {
   display: grid;
   align-items: start;
@@ -319,6 +356,7 @@ i.berrypress-icon-question_mark::before {
 }
 
 .berrypress-page select,
+.berrypress-page input[type=email],
 .berrypress-page input[type=text] {
   min-width: 100px;
   height: 30px;
@@ -329,6 +367,7 @@ i.berrypress-icon-question_mark::before {
   font-size: 14px;
 }
 .berrypress-page select:focus,
+.berrypress-page input[type=email]:focus,
 .berrypress-page input[type=text]:focus {
   border: 1px solid #a1a7c4;
   box-shadow: unset;
@@ -533,25 +572,6 @@ i.berrypress-icon-question_mark::before {
   border-bottom: 1px solid #e6e9f4 !important;
 }
 
-.berrypress-notice {
-  background: #ffe6e6;
-  font-weight: bold;
-  padding: 10px 15px;
-  margin-top: 10px;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.berrypress-notice.berrypress-error {
-  border-left: 4px solid #d32f2f;
-  color: #d32f2f;
-}
-.berrypress-notice.berrypress-error i {
-  font-size: 16px;
-  color: #d32f2f;
-}
-
 .berrypress-page a.php-apc-doc-note {
   position: relative;
   cursor: pointer;
@@ -641,6 +661,9 @@ i.berrypress-icon-question_mark::before {
 .berrypress-nav a i::before {
   vertical-align: middle;
 }
+.berrypress-nav a:hover, .berrypress-nav a:hover i {
+  color: #1658f8;
+}
 .berrypress-nav a.active::after {
   height: 2px;
   width: 100%;
@@ -672,6 +695,9 @@ i.berrypress-icon-question_mark::before {
 .berrypress-header-right a:not(.last) {
   margin-right: 8px;
 }
+.berrypress-header-right a:hover, .berrypress-header-right a:hover i {
+  color: #1658f8;
+}
 
 .berrypress-page #wpfooter {
   display: none;
@@ -685,7 +711,6 @@ i.berrypress-icon-question_mark::before {
   transition: transform 0.3s ease-in-out;
   position: sticky;
   top: 32px;
-  height: calc(100vh - 72px);
   overflow: hidden;
 }
 .berrypress-sidebar .berrypress-sidebar-content {
@@ -855,8 +880,68 @@ i.berrypress-icon-question_mark::before {
   border: 0;
 }
 
+.berrypress-mb-3 {
+  margin-bottom: 20px;
+}
+
+.berrypress-mb-4 {
+  margin-bottom: 30px;
+}
+
 .berrypress-page {
   background-color: #FEFEFE;
+}
+
+a.berrypress-logo {
+  max-width: 150px;
+  width: 100%;
+  display: block;
+  margin: 40px auto 10px;
+}
+a.berrypress-logo img {
+  max-width: 100%;
+}
+
+.berrypress-form-license {
+  max-width: 445px;
+  margin: 20px auto;
+  border: 1px solid #e6e9f4;
+  padding: 40px 25px 10px;
+  border-radius: 10px;
+}
+.berrypress-form-license h1 {
+  font-size: 1.6em;
+  margin-bottom: 1.2em;
+}
+.berrypress-form-license p {
+  margin-bottom: 2em;
+}
+.berrypress-form-license a {
+  text-decoration: underline;
+  font-weight: bold;
+}
+.berrypress-form-license .berrypress-field-wrapper {
+  margin-bottom: 1.2em;
+}
+.berrypress-form-license .berrypress-field-wrapper .berrypress-label {
+  text-transform: uppercase;
+  color: #5A607F;
+  margin-bottom: 0.4em;
+  display: block;
+  font-size: 0.95em;
+}
+.berrypress-form-license .berrypress-field-wrapper input {
+  width: 100%;
+}
+.berrypress-form-license .berrypress-btn-primary {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  margin-bottom: 25px;
+}
+.berrypress-form-license .form-footer {
+  font-size: 12px;
+  color: #5A607F;
 }
 
 /*# sourceMappingURL=global-admin-page.css.map */
