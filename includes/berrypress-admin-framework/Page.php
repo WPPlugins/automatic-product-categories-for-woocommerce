@@ -5,9 +5,9 @@ abstract class Page {
 	
 	function render() {
 		$this->header();
-		do_action('berrypress_admin_page_before_body', $this);
-		$this->body();
-		do_action('berrypress_admin_page_after_body', $this);
+		if (!apply_filters('berrypress_admin_page_replace_body', false, $this)) {
+			$this->body();
+		}
 		$this->footer();
 	}
 	
@@ -20,60 +20,64 @@ abstract class Page {
 			'icon' => 'berrypress-icon-filter_alt',
 			'title' => __('Rules', 'automatic-product-categories-for-woocommerce'),
 			'active' => true
+		],
+        [
+			'link' => '#',
+			'icon' => 'berrypress-icon-settings',
+			'title' => __('Settings', 'automatic-product-categories-for-woocommerce'),
+			'active' => false,
+            'link_id' => "berrypress-show-settings-link"
 		]
 	]);
 ?>
     <div class="berrypress-settings-container">
 
         <header class="berrypress-header">
-            <a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank" class="berrypress-header-left">
+            <button id="berrypress-toggle-menu-mobile" class="berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-menu" aria-hidden="true"></i></button>
+            <a href="https://wordpress.org/plugins/automatic-product-categories-for-woocommerce/" target="_blank" class="berrypress-header-left">
                 <img src="<?php
                 // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage
                 echo esc_url($logo);
                 ?>" alt="Automatic Product Categories Logo">
-                <span class="berrypress-logo">Automatic Product Categories</span>
+                <span class="berrypress-logo"><?php esc_html_e( 'Automatic Product Categories', 'automatic-product-categories-for-woocommerce' ); ?></span>
             </a>
-            <nav class="berrypress-nav">
-				<?php foreach ($nav as $navItem) { ?>
-                <a<?php if ($navItem['active'] ?? false) { ?> class="active"<?php } ?> href="<?php echo(esc_url($navItem['link'])); ?>">
-					<i class="<?php echo(esc_attr($navItem['icon'])); ?>"></i>
-					<?php echo(esc_html($navItem['title'])); ?>
-				</a>
-				<?php } ?>
-            </nav>
-            <div class="berrypress-header-right">
-                <a class="berrypress-help-btn" href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/">
-                    <i class="berrypress-icon-help"></i> Help
-                </a>
-                 <a class="berrypress-help-btn last" id="berrypress-show-settings-link">
-                    <i class="berrypress-icon-settings"></i> Settings
-                </a>
-            </div>
         </header>
 
         <!--  Sidebar + Content -->
         <div class="berrypress-main">
             <!-- Sidebar -->
             <aside id="berrypress-sidebar" class="berrypress-sidebar">
-                <div class="berrypress-sidebar-content">
-                    <div class="berrypress-sidebar-header">
-                        <h2>Rules</h2>
-                        <button id="berrypress-toggle-sidebar" class="berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-first_page" aria-hidden="true"></i></button>
-                    </div>
-                    <ul class="berrypress-menu">
-                        <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
-                        <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i>Leave a Review</a></li>
-                        <li><a href="https://berrypress.co/docs/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-library_books"></i>Documentation</a></li>
-                        <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i>Support</a></li>
-                    </ul>
-    
-                    <div class="berrypress-upgrade-box">
-                        <div>
-                            <i class="berrypress-icon-filled berrypress-icon-lock"></i>
-                            <h4>Unlock More Features!</h4>
-                            <ul><li>Get ready for premium enhancements coming soon.</li></ul>
-                            <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary">Stay Tuned for Pro</a>
-                        </div>
+                <div class="berrypress-sidebar-header">
+                    <h2><?php esc_html_e( 'Menu', 'automatic-product-categories-for-woocommerce' ); ?></h2>
+                    <button class="berrypress-toggle-sidebar berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-first_page" aria-hidden="true"></i></button>
+                </div>
+
+                <ul class="berrypress-menu">
+                    <?php foreach ($nav as $navItem) { ?>
+                        <li <?php if ($navItem['active'] ?? false) { ?> class="active"<?php } ?>>
+                            <a href="<?php echo(esc_url($navItem['link'])); ?>"
+	                            <?php if (!empty($navItem['link_id'])) : ?>  id="<?php echo esc_attr($navItem['link_id']); ?>" <?php endif; ?>>
+                                <i class="<?php echo(esc_attr($navItem['icon'])); ?>"></i>
+					            <?php echo(esc_html($navItem['title'])); ?>
+                            </a></li>
+		            <?php } ?>
+                </ul>
+
+                <ul class="berrypress-menu">
+                    <li><h3><?php esc_html_e( 'External Links', 'automatic-product-categories-for-woocommerce' ); ?></h3></li>
+
+                    <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
+                    <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i><?php esc_html_e( 'Leave a Review', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
+                    <li><a href="https://berrypress.co/docs/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-library_books"></i><?php esc_html_e( 'Documentation', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
+                    <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i><?php esc_html_e( 'Support', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
+                </ul>
+
+                <div class="berrypress-upgrade-box">
+                    <div>
+                        <i class="berrypress-icon-filled berrypress-icon-lock"></i>
+                        <h4><?php esc_html_e( 'Unlock More Features!', 'automatic-product-categories-for-woocommerce' ); ?></h4>
+                        <ul><li><?php esc_html_e( 'Get ready for premium enhancements coming soon.', 'automatic-product-categories-for-woocommerce' ); ?></li></ul>
+                        <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary"><?php esc_html_e( 'Stay Tuned for Pro', 'automatic-product-categories-for-woocommerce' ); ?></a>
                     </div>
                 </div>
             </aside>
@@ -82,11 +86,11 @@ abstract class Page {
             <main id="berrypress-content" class="berrypress-content">
 
                 <div class="berrypress-notice berrypress-error php-apc-unsaved-changes" style="display: none;">
-                   <i class="berrypress-icon-warning"></i> Changes not saved. Click "Save" to apply.
+                   <i class="berrypress-icon-warning"></i> <?php esc_html_e( "Changes not saved. Click \"Save\" to apply.", 'automatic-product-categories-for-woocommerce' ); ?>
                 </div>
 <?php
 	}
-	
+
 	function footer() {
 ?>
             </main>
@@ -94,12 +98,17 @@ abstract class Page {
      </div>
 </div>
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const toggleBtn = document.getElementById("berrypress-toggle-sidebar");
-        const sidebar = document.getElementById("berrypress-sidebar");
+    jQuery(document).ready(function($) {
+        const $bpToggleBtn = $(".berrypress-toggle-sidebar");
+        const $bpSidebar   = $("#berrypress-sidebar");
+        const $mobileButton = $("#berrypress-toggle-menu-mobile");
 
-        toggleBtn.addEventListener("click", function() {
-            sidebar.classList.toggle("collapsed");
+        $bpToggleBtn.on("click", function() {
+            $bpSidebar.toggleClass("collapsed");
+        });
+
+        $mobileButton.on("click", function() {
+            $bpSidebar.toggleClass("collapsed");
         });
     });
 
@@ -111,7 +120,7 @@ abstract class Page {
 
         // Sidebar Auto Collapse on Small Screens
         function berrypress_checkSidebar() {
-            if ($(window).width() < 800) {
+            if ($(window).width() < 700) {
                 $(".berrypress-sidebar").addClass("collapsed");
             } else {
                 $(".berrypress-sidebar").removeClass("collapsed");
@@ -141,27 +150,63 @@ abstract class Page {
         berrypress_checkTableWidth();
         $(window).on("resize", berrypress_checkTableWidth);
 
+        function berrypress_adjustSidebarHeight() {
+            var sidebar = document.getElementById('berrypress-sidebar');
+
+            if (sidebar) {
+                var viewportWidth = window.innerWidth;
+                var viewportHeight = window.innerHeight;
+
+                // Skip on small screens (e.g. mobile)
+                if (viewportWidth < 600) {
+                    $(sidebar).css('min-height', '');
+                    return;
+                }
+
+                var rectTop = sidebar.getBoundingClientRect().top;
+
+                if (Math.abs(rectTop - 32) < 2) {
+                    $(sidebar).css('min-height', '');
+                } else {
+                    var visibleHeight = viewportHeight - rectTop;
+                    $(sidebar).css('min-height', visibleHeight + 'px');
+                }
+            }
+        }
+
+        berrypress_adjustSidebarHeight();
+        $(window).on('resize scroll', berrypress_adjustSidebarHeight); // scroll też!
+
+
         // Plugin Specific
 
         function berrypress_toggleConditionsAndStatus($row) {
             var $checkboxConditions = $row.find('input.php_apc_rule_conditions_enable');
             var $conditionDiv = $row.find('.php-apc-rule-edit-group-condition');
+            var $actionText = $row.find('h3.php-apc-action-true');
 
             var $checkboxEnable = $row.find('input.php_apc_rule_enable');
             var $statusSpan = $row.prev('tr').find('span.php-apc-rule-status');
+            var $triggerDiv = $row.find('.php-apc-rule-edit-group-trigger');
 
 
             if ($checkboxConditions.length > 0 && $checkboxConditions.prop('checked')) {
                 $conditionDiv.show();
+				$actionText.parent().next().show();
+                $actionText.text(wp.i18n.__('Action if true', 'automatic-product-categories-for-woocommerce'));
             } else {
                 $conditionDiv.hide();
+				$actionText.parent().next().hide();
+                $actionText.text(wp.i18n.__('Action', 'automatic-product-categories-for-woocommerce'));
             }
 
             if ($checkboxEnable.length > 0) {
                 if ($checkboxEnable.prop('checked')) {
-                    $statusSpan.addClass('php-apc-rule-status-enabled').text('Enabled');
+					$triggerDiv.show();
+                    $statusSpan.addClass('php-apc-rule-status-enabled').text( wp.i18n.__('Triggers enabled', 'automatic-product-categories-for-woocommerce') );
                 } else {
-                    $statusSpan.removeClass('php-apc-rule-status-enabled').text('Disabled');
+					$triggerDiv.hide();
+                    $statusSpan.removeClass('php-apc-rule-status-enabled').text( wp.i18n.__('Triggers disabled', 'automatic-product-categories-for-woocommerce') );
                 }
             }
         }
@@ -190,7 +235,7 @@ abstract class Page {
             }
         });
 
-        $(document).on('click','.php-apc-add-rule, php-apc-remove-rule, table.php-apc-rules .php-apc-rule-edit-group a, table.php-apc-rules .php-apc-rule-edit-group button', function() {
+        $(document).on('click','.php-apc-rule-edit .select2-container, .php-apc-add-rule, php-apc-remove-rule, table.php-apc-rules .php-apc-rule-edit-group a, table.php-apc-rules .php-apc-rule-edit-group button', function() {
             berrypress_showUnsavedChanges();
         });
 

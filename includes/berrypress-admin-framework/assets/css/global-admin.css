@@ -1,7 +1,3 @@
-/*!
-This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
- For licensing and copyright notices, please see ../../../../license.txt. The SCSS source file is ./admin.scss
-*/
 @font-face {
   font-family: "Material Symbols Rounded BerryPress";
   font-style: normal;
@@ -104,6 +100,10 @@ i.berrypress-icon-check_circle::before {
   content: "check_circle";
 }
 
+i.berrypress-icon-sync_alt::before {
+  content: "sync_alt";
+}
+
 i.berrypress-icon-play_arrow::before {
   content: "play_arrow";
 }
@@ -112,6 +112,17 @@ i.berrypress-icon-filter_alt::before {
   content: "filter_alt";
 }
 
+i.berrypress-icon-sync_alt::before {
+  content: "sync_alt";
+}
+
+/*!
+ * Berrypress SCSS Framework
+ * Copyright (c) 2025 BerryPress
+ * Licensed under the GNU GPL v3.0
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ */
 #adminmenu li#toplevel_page_berrypress div.wp-menu-image {
   background-size: 16px auto;
 }
@@ -158,5 +169,3 @@ i.berrypress-icon-filter_alt::before {
   height: 26px;
   justify-content: center;
 }
-
-/*# sourceMappingURL=global-admin.css.map */

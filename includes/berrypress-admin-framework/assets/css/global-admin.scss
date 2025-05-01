@@ -1,10 +1,9 @@
-/*!
-This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
- For licensing and copyright notices, please see ../../../../license.txt. The SCSS source file is ./admin.scss
-*/
+// This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
+// For SCSS source file(s), please see https://github.com/BerryPress/scss-framework/
+// For licensing and copyright notices, please see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
 
 // Import global settings
 
-@use "../../../../assets/css/scss/base/material_icons";
-@use "../../../../assets/css/scss/base/menu_item";
-@use "../../../../assets/css/scss/components/notices";
+@use "base/material_icons";
+@use "base/menu_item";
+@use "components/notices";

@@ -1,38 +1,41 @@
-/*!
-This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
- For licensing and copyright notices, please see ../../../../license.txt. The SCSS source file is ./admin.scss
-*/
+// This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
+// For SCSS source file(s), please see https://github.com/BerryPress/scss-framework/
+// For licensing and copyright notices, please see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
 
 // Import global settings
-@use "../../../../assets/css/scss/global" as * ;
+@use "global" as * ;
 
 // Import abstracts (variables, mixins, functions)
-@use "../../../../assets/css/scss/abstracts/variables";
-@use "../../../../assets/css/scss/abstracts/mixins";
-@use "../../../../assets/css/scss/abstracts/functions";
+@use "abstracts/variables";
+@use "abstracts/mixins";
+@use "abstracts/functions";
 
 // Import base styles
-@use "../../../../assets/css/scss/base/reset";
-@use "../../../../assets/css/scss/base/typography";
-@use "../../../../assets/css/scss/base/menu_item";
-@use "../../../../assets/css/scss/base/material_icons";
+@use "base/reset";
+@use "base/typography";
+@use "base/menu_item";
+@use "base/material_icons";
 
 // Import component styles
-@use "../../../../assets/css/scss/components/buttons";
-@use "../../../../assets/css/scss/components/forms";
-@use "../../../../assets/css/scss/components/form_fields";
-@use "../../../../assets/css/scss/components/modals";
-@use "../../../../assets/css/scss/components/table";
-//@use "../../../../assets/css/scss/components/notices"; // moved to global
-@use "../../../../assets/css/scss/components/tooltips";
+@use "components/buttons";
+@use "components/form/forms";
+@use "components/form/form_fields";
+@use "components/form/select_woo";
+@use "components/modals";
+@use "components/table";
+//@use "components/notices"; // moved to global
+@use "components/tooltips";
 
 // Import layout styles
-@use "../../../../assets/css/scss/layout/header";
-@use "../../../../assets/css/scss/layout/footer";
-@use "../../../../assets/css/scss/layout/sidebar";
-@use "../../../../assets/css/scss/layout/content";
-@use "../../../../assets/css/scss/layout/spacing";
-@use "../../../../assets/css/scss/pages/body";
+@use "layout/header";
+@use "layout/footer";
+@use "layout/sidebar";
+@use "layout/content";
+@use "layout/spacing";
+@use "pages/body";
 
 // License
-@use "../../../../assets/css/scss/license/license_form";
+@use "pages/activation_page";
+
+// Pro
+@use "components/card/with_header";

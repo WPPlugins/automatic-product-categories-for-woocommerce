@@ -123,9 +123,9 @@ class RuleCondition {
 			case '<=':
 				return $testNumber <= $value;
 			case 'between':
-				return count($this->values) == 2 && $testNumber >= $value && $testNumber <= (float) $this->values[1];
+				return count($this->values) == 2 && $testNumber >= $value && $testNumber <= (float) $this->values[1][0];
 			case 'notbetween':
-				return count($this->values) == 2 && ($testNumber < $value || $testNumber > (float) $this->values[1]);
+				return count($this->values) == 2 && ($testNumber < $value || $testNumber > (float) $this->values[1][0]);
 		}
 		
 		return false;

@@ -6,7 +6,7 @@ jQuery(document).ready(function($) {
 	$('form:has(.php-apc-rules)').on('submit', function(ev) {
 		var $form = $(this);
 		var $newForm = $('<form>').attr('method', 'post');
-		$newForm.append( $form.find('input[name^="_"], input[name="php_apc_update"]').clone() );
+		$newForm.append( $form.find('input[name^="_"], input[name^="php_apc_"]').clone() );
 		
 		if (ev.originalEvent.submitter && ev.originalEvent.submitter.name) {
 			$newForm.append(
@@ -21,11 +21,26 @@ jQuery(document).ready(function($) {
 			);
 		}
 
+		$('.php-apc-unsaved-changes').hide();
 		$newForm.appendTo(document.body).submit().remove();
 
 		return false;
 	});
+	
+	$('.php-apc-remove-rules').on('click', function() {
+		var $toRemove = $('.php-apc-rules tbody > tr:has(.check-column :checked)');
+		$toRemove.next().remove();
+		$toRemove.next().remove();
+		$toRemove.remove();
+		$('.php-apc-unsaved-changes').show();
+	});
 
+	$(window).on('beforeunload', function(ev) {
+		if ($('.php-apc-unsaved-changes:visible').length) {
+			ev.preventDefault();
+		}
+	});
+	
 	$('.php-apc-add-rule').on('click', function() {
 		$('.php-apc-rules tbody > tr.no-items:first').hide();
 		var $newRow = $('.php-apc-rules tbody > tr:not(.no-items):first');
@@ -55,17 +70,17 @@ jQuery(document).ready(function($) {
 		initRow($newRow);
 	});
 	
-	$('.php-apc-rules')
-		.on('click', '.php-apc-run-rule', function() {
+	$('#php-apc-admin-page-body-main')
+		.on('click', '.php-apc-run-rule, .php-apc-run-rules', function() {
 			var $button = $(this).addClass('berrypress-btn-loading');
 			
 			function onFail() {
-				alert( wp.i18n.__('Something went wrong while running the rule.', 'automatic-product-categories-for-woocommerce') );
+				alert( wp.i18n.__('Something went wrong while running a rule.', 'automatic-product-categories-for-woocommerce') );
 			}
 			
 			$.post(
 				ajaxurl,
-				$button.closest('tr').next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule',
+				($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule',
 				function(response) {
 					if (response.success) {
 						$button.addClass('berrypress-btn-success');
@@ -88,6 +103,7 @@ jQuery(document).ready(function($) {
 			$row.next().remove();
 			$row.next().remove();
 			$row.remove();
+			$('.php-apc-unsaved-changes').show();
 		})
 		.on('click', '.php-apc-add-condition', function() {
 			var $thisLi = $(this).parent();
@@ -210,15 +226,14 @@ jQuery(document).ready(function($) {
 				
 				var $itemSelect = $('<select>').attr('name', 'php_apc[' + ruleId + '][' + fieldsKey + '][itemId][' + i + ']');
 				
-				$actionsList.append(
-					$('<li>').append(
-						$actionSelect,
-						$itemSelect,
-						$('<button>').attr('type', 'button').addClass('berrypress-btn-icon php-apc-remove-action')
-							.append($('<i>').addClass('berrypress-icon-close'))
-							.append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce')))
-					)
+				var $newAction = $('<li>').append(
+					$actionSelect,
+					$itemSelect,
+					$('<button>').attr('type', 'button').addClass('berrypress-btn-icon php-apc-remove-action')
+						.append($('<i>').addClass('berrypress-icon-close'))
+						.append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Remove', 'automatic-product-categories-for-woocommerce')))
 				);
+				$actionsList.append($newAction);
 				
 				$actionSelect.val(selectedActions[i].action ?? $actionSelect.children().first().val()).trigger('change');
 				$itemSelect.val(selectedActions[i].itemId ?? $itemSelect.children().first().val()).trigger('change');
@@ -231,6 +246,8 @@ jQuery(document).ready(function($) {
 				)
 			);
 		});
+		
+		$row.trigger('berrypress_apc:rule');
 	}
 	
 	$(document.body).on('click', '.php-apc-rules tr:has(.php-apc-settings-toggle)', function(ev) {
@@ -250,6 +267,7 @@ jQuery(document).ready(function($) {
 				return $('<option>').attr('value', item[0]).text(item[1]);
 			})
 		);
+		$(this).trigger('berrypress_apc:action_select');
 	});
 	
 	$(document.body).on('change', '.php-apc-rules .php-apc-condition-select', function() {
@@ -330,6 +348,10 @@ jQuery(document).ready(function($) {
 					break;
 				case 'number':
 				case 'currency':
+					var $value2 = $('<input>').attr({
+						type: 'text',
+						name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
+					}).addClass('hidden');
 					subControls.push(
 						$('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']').append(
 							[
@@ -344,15 +366,14 @@ jQuery(document).ready(function($) {
 							].map( function(option) {
 								return $('<option>').attr('value', option[0]).text(option[1]);
 							} )
-						),
+						).on('change', function() {
+							$value2.toggleClass('hidden', ['between', 'notbetween'].indexOf($(this).val()) == -1);
+						}),
 						$('<input>').attr({
 							type: 'text',
 							name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]'
 						}),
-						$('<input>').attr({
-							type: 'text',
-							name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
-						}).addClass('hidden')
+						$value2
 					);
 					break;
 				case 'select':

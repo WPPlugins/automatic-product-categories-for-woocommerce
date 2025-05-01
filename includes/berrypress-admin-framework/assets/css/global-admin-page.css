@@ -1,15 +1,10 @@
 /*!
-This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
- For licensing and copyright notices, please see ../../../../license.txt. The SCSS source file is ./admin.scss
-*/
-@keyframes berrypress-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
+ * Berrypress SCSS Framework
+ * Copyright (c) 2025 BerryPress
+ * Licensed under the GNU GPL v3.0
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ */
 .berrypress-page button,
 .berrypress-page .button,
 .berrypress-page .wp-core-ui .button,
@@ -194,12 +189,20 @@ i.berrypress-icon-check_circle::before {
   content: "check_circle";
 }
 
+i.berrypress-icon-sync_alt::before {
+  content: "sync_alt";
+}
+
 i.berrypress-icon-play_arrow::before {
   content: "play_arrow";
 }
 
 i.berrypress-icon-filter_alt::before {
   content: "filter_alt";
+}
+
+i.berrypress-icon-sync_alt::before {
+  content: "sync_alt";
 }
 
 .berrypress-page input[type=submit].berrypress-btn,
@@ -507,6 +510,229 @@ i.berrypress-icon-filter_alt::before {
   border-color: #a1a7c4;
   opacity: 0.4;
 }
+.berrypress-page .berrypress-file-upload {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: inherit;
+}
+.berrypress-page .berrypress-file-upload input[type=file] {
+  display: none;
+}
+.berrypress-page .berrypress-file-upload .berrypress-file-name {
+  font-size: 14px;
+  color: #131523;
+}
+
+/*!
+ * Adapted from WooCommerce's select2.scss
+ * Source: woocommerce/assets/css/select2.scss
+ * License: See license.txt in the plugin root directory.
+ */
+.berrypress-page .select2-container {
+  box-sizing: border-box;
+  display: inline-block;
+  margin: 0;
+  position: relative;
+  vertical-align: middle;
+  min-width: 240px;
+}
+.berrypress-page .select2-container .select2-selection--multiple {
+  min-width: 240px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  min-height: 30px;
+  padding: 0 30px 0 12px;
+  line-height: 28px;
+  border: 1px solid #d7dbec;
+  border-radius: 5px;
+  font-size: 14px;
+  background: #fff url(data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23555%22%2F%3E%3C%2Fsvg%3E) no-repeat right 5px top 55%;
+  background-size: 16px 16px;
+}
+.berrypress-page .select2-container .select2-selection--multiple:focus {
+  border: 1px solid #a1a7c4;
+  box-shadow: none;
+  outline: none;
+}
+.berrypress-page .select2-container .select2-selection--single {
+  min-width: 240px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  height: 30px;
+  padding: 0 30px 0 12px;
+  line-height: 28px;
+  border: 1px solid #d7dbec;
+  border-radius: 5px;
+  font-size: 14px;
+  background: #fff url(data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23555%22%2F%3E%3C%2Fsvg%3E) no-repeat right 5px top 55%;
+  background-size: 16px 16px;
+}
+.berrypress-page .select2-container .select2-selection--single:focus {
+  border: 1px solid #a1a7c4;
+  box-shadow: none;
+  outline: none;
+}
+.berrypress-page .select2-container .select2-selection--single .select2-selection__rendered {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.berrypress-page .select2-container .select2-selection .select2-selection__clear {
+  position: relative;
+}
+.berrypress-page .select2-dropdown {
+  background-color: #fff;
+  border: 1px solid #d7dbec;
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: block;
+  position: absolute;
+  left: -100000px;
+  width: 100%;
+  z-index: 1051;
+  top: -4px;
+}
+.berrypress-page .select2-container--open .select2-dropdown {
+  left: 0;
+}
+.berrypress-page .select2-container--open .select2-dropdown--above {
+  border-bottom: none;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.berrypress-page .select2-container--open .select2-dropdown--below {
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.berrypress-page .select2-container--open.select2-container--above .select2-selection--single {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.berrypress-page .select2-container--open.select2-container--below .select2-selection--single {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.berrypress-page .select2-results {
+  display: block;
+}
+.berrypress-page .select2-results__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.berrypress-page .select2-results__options .select2-results__option {
+  padding: 6px 6px 6px 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.berrypress-page .select2-results__options .select2-results__option[data-selected=true], .berrypress-page .select2-results__options .select2-results__option[aria-selected=true] {
+  background-color: #e6e9f4;
+}
+.berrypress-page .select2-results__options .select2-results__option[data-selected=true] {
+  cursor: default;
+}
+.berrypress-page .select2-results__options .select2-results__option--highlighted[data-selected] {
+  background-color: #1658f8;
+  color: white;
+}
+.berrypress-page .select2-results__options .select2-results__option[role=group] {
+  padding: 0;
+}
+.berrypress-page .select2-results__options .select2-results__option .select2-results__option {
+  padding-left: 14px;
+}
+.berrypress-page .select2-results__options__group {
+  cursor: default;
+  display: block;
+  padding: 6px;
+}
+.berrypress-page .select2-results__options[aria-disabled=true] {
+  color: #7e84a3;
+  background-color: #f5f6fa;
+}
+.berrypress-page .select2-search--dropdown {
+  display: block;
+  padding: 4px;
+}
+.berrypress-page .select2-search--dropdown.select2-search--hide {
+  display: none;
+}
+.berrypress-page .select2-search--dropdown .select2-search__field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 18px 4px 4px;
+  border: 1px solid #d7dbec;
+  background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23a1a7c4"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM10 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>') no-repeat right 8px center;
+  background-size: 16px 16px;
+}
+.berrypress-page .select2-selection__arrow {
+  display: none;
+}
+.berrypress-page .select2-hidden-accessible {
+  border: 0 !important;
+  clip: rect(0 0 0 0) !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  position: absolute !important;
+  width: 1px !important;
+}
+.berrypress-page .select2-container--default .select2-selection--single {
+  background-color: #fff;
+  border: 1px solid #d7dbec;
+  border-radius: 5px;
+}
+.berrypress-page .select2-container--default .select2-selection--single .select2-selection__clear {
+  cursor: pointer;
+  float: right;
+  font-weight: bold;
+}
+.berrypress-page .select2-container--default .select2-selection--single .select2-selection__placeholder {
+  color: #d7dbec;
+}
+.berrypress-page .select2-container--default .select2-search--inline .select2-search__field {
+  background: transparent;
+  border: none;
+  outline: 0;
+  box-shadow: none;
+  -webkit-appearance: textfield;
+}
+.berrypress-page .select2-container--default .select2-search--dropdown .select2-search__field {
+  border: 1px solid #d7dbec;
+  padding-left: 4px;
+  padding-right: 18px;
+}
+.berrypress-page .select2-container--default[dir=rtl] .select2-selection--single .select2-selection__clear {
+  float: left;
+}
+.berrypress-page .select2-search--inline {
+  float: left;
+  padding: 0;
+}
+.berrypress-page .select2-search--inline .select2-search__field {
+  box-sizing: border-box;
+  border: none;
+  font-size: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+  -webkit-appearance: textfield;
+}
 
 .berrypress-page .tablenav.top {
   margin-top: 7px;
@@ -620,13 +846,14 @@ i.berrypress-icon-filter_alt::before {
   align-items: center;
   gap: 15px;
   min-height: 90px;
-  background: #FAFBFD;
+  background: #fafbfd;
   padding: 15px 20px;
   width: 100%;
   z-index: 1000;
   font-size: 14px;
   flex-wrap: wrap;
   box-sizing: border-box;
+  max-width: 100%;
 }
 @media (max-width: 1200px) {
   .berrypress-header .berrypress-header-left {
@@ -699,25 +926,60 @@ i.berrypress-icon-filter_alt::before {
   color: #1658f8;
 }
 
+#berrypress-toggle-menu-mobile {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .berrypress-page .berrypress-header #berrypress-toggle-menu-mobile {
+    display: inline-block;
+    margin-right: 5px;
+  }
+  .berrypress-page .berrypress-header .berrypress-header-left {
+    width: unset;
+  }
+  .berrypress-page .berrypress-header .berrypress-header-right,
+  .berrypress-page .berrypress-header .berrypress-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .berrypress-page .berrypress-header .berrypress-logo {
+    font-size: 12px;
+  }
+  .berrypress-page .berrypress-header .berrypress-header-left img {
+    display: none;
+  }
+}
+@media (min-width: 701px) {
+  .berrypress-mobile-only {
+    display: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .berrypress-md-only {
+    display: none !important;
+  }
+}
 .berrypress-page #wpfooter {
   display: none;
 }
 
 .berrypress-sidebar {
-  width: 220px;
+  width: 240px;
   background: #FEFEFE;
   padding: 20px;
   border-right: 1px solid #e6e9f4;
   transition: transform 0.3s ease-in-out;
   position: sticky;
   top: 32px;
-  overflow: hidden;
-}
-.berrypress-sidebar .berrypress-sidebar-content {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
   height: 100%;
+  min-height: calc(100vh - 32px);
+  z-index: 10;
 }
 .berrypress-sidebar .berrypress-menu {
   list-style: none;
@@ -767,7 +1029,8 @@ i.berrypress-icon-filter_alt::before {
   left: -10px;
 }
 .berrypress-sidebar .berrypress-upgrade-box {
-  margin-top: auto;
+  margin: auto auto 0;
+  max-width: 300px;
 }
 .berrypress-sidebar .berrypress-upgrade-box > div {
   margin-top: 20px;
@@ -795,12 +1058,16 @@ i.berrypress-icon-filter_alt::before {
 }
 
 .berrypress-sidebar.collapsed {
-  transform: translateX(-200px);
   overflow: hidden;
-  padding-right: 10px;
+  padding-top: 30px;
+  width: 60px;
+  z-index: 0;
 }
 .berrypress-sidebar.collapsed .berrypress-icon-first_page {
   transform: scale(-1);
+}
+.berrypress-sidebar.collapsed h2 {
+  display: none;
 }
 .berrypress-sidebar.collapsed > .berrypress-menu,
 .berrypress-sidebar.collapsed .berrypress-upgrade-box {
@@ -811,9 +1078,8 @@ i.berrypress-icon-filter_alt::before {
 .berrypress-sidebar.collapsed .berrypress-upgrade-box a {
   pointer-events: none;
 }
-
-.berrypress-sidebar.collapsed + .berrypress-content {
-  margin-left: -190px;
+.berrypress-sidebar.collapsed .berrypress-sidebar-header {
+  flex-direction: column;
 }
 
 .berrypress-sidebar-header {
@@ -823,20 +1089,38 @@ i.berrypress-icon-filter_alt::before {
   align-items: center;
 }
 
+@media (max-width: 700px) {
+  .berrypress-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100%;
+    z-index: 999999;
+    padding-top: 10px;
+    transition: left 0.3s ease-in-out;
+    background-color: #fff;
+    overflow: auto;
+  }
+  .berrypress-sidebar.collapsed {
+    display: none;
+  }
+  .berrypress-settings-container .berrypress-content {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
 .berrypress-settings-container {
   display: flex;
   flex-direction: column;
   font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica", "Arial", sans-serif;
   background: #FEFEFE;
-  position: relative;
-  top: 0;
-  height: 100%;
-  min-height: calc(100vh - 32px);
 }
 
 .berrypress-main {
   display: flex;
-  flex: 1;
+  align-items: flex-start;
+  position: relative;
 }
 
 .berrypress-content {
@@ -844,8 +1128,8 @@ i.berrypress-icon-filter_alt::before {
   flex-direction: column;
   flex: 1;
   padding: 20px;
-  overflow-y: auto;
-  transition: margin-left 0.3s ease-in-out;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .berrypress-page #wpbody-content {
@@ -886,6 +1170,14 @@ i.berrypress-icon-filter_alt::before {
 
 .berrypress-mb-4 {
   margin-bottom: 30px;
+}
+
+.berrypress-mt-3 {
+  margin-top: 20px;
+}
+
+.berrypress-mt-4 {
+  margin-top: 30px;
 }
 
 .berrypress-page {
@@ -944,4 +1236,59 @@ a.berrypress-logo img {
   color: #5A607F;
 }
 
-/*# sourceMappingURL=global-admin-page.css.map */
+.berrypress-cards-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -0.5rem;
+}
+
+.berrypress-card {
+  box-sizing: border-box;
+  margin: 0.5rem;
+  padding: 10px 20px;
+}
+.berrypress-card-25 {
+  width: calc(25% - 1rem);
+}
+.berrypress-card-33 {
+  width: calc(33.333% - 1rem);
+}
+.berrypress-card-50 {
+  width: calc(50% - 1rem);
+}
+.berrypress-card-66 {
+  width: calc(66.666% - 1rem);
+}
+.berrypress-card-75 {
+  width: calc(75% - 1rem);
+}
+.berrypress-card-100 {
+  width: calc(100% - 1rem);
+}
+.berrypress-card p {
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .berrypress-card {
+    flex-basis: 100% !important;
+    max-width: 100% !important;
+  }
+}
+.berrypress-card {
+  border: 1px solid #e6e9f4;
+  border-radius: 5px;
+}
+.berrypress-card .berrypress-card-header {
+  border-bottom: 1px solid #e6e9f4;
+  margin: -10px -20px;
+  padding: 12px 20px;
+  background: #f5f6fa;
+}
+.berrypress-card .berrypress-card-header h2 {
+  margin: 0;
+}
+.berrypress-card .berrypress-card-content {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}

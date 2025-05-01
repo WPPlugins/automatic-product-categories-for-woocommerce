@@ -49,20 +49,26 @@ class Rule {
 		foreach ( ($this->isSatisfiedBy($product) ? $this->actions : $this->actionsFalse) as $action ) {
 			if (substr($action['action'], -7) == '_remove') {
 				$taxonomy = substr($action['action'], 0, -7);
-				wp_remove_object_terms($product->get_id(), (int) $action['itemId'], $taxonomy);
-				if ($taxonomy == 'product_cat') {
-					$assignedCategories = wp_get_object_terms($product->get_id(), 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
-					if (is_array($assignedCategories) && empty($assignedCategories)) {
-						$defaultCategory = (int) get_option('default_product_cat', 0);
-						if ($defaultCategory) {
-							wp_set_object_terms($product->get_id(), $defaultCategory, 'product_cat', true);
+				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, true);
+				if ($itemId) {
+					wp_remove_object_terms($product->get_id(), $itemId, $taxonomy);
+					if ($taxonomy == 'product_cat') {
+						$assignedCategories = wp_get_object_terms($product->get_id(), 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
+						if (is_array($assignedCategories) && empty($assignedCategories)) {
+							$defaultCategory = (int) get_option('default_product_cat', 0);
+							if ($defaultCategory) {
+								wp_set_object_terms($product->get_id(), $defaultCategory, 'product_cat', true);
+							}
 						}
 					}
 				}
 			} else {
-				wp_set_object_terms($product->get_id(), (int) $action['itemId'], $action['action'], true);
-				if ($action['action'] == 'product_cat') {
-					wp_remove_object_terms($product->get_id(), (int) get_option('default_product_cat', 0), 'product_cat');
+				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, false);
+				if ($itemId) {
+					wp_set_object_terms($product->get_id(), $itemId, $action['action'], true);
+					if ($action['action'] == 'product_cat') {
+						wp_remove_object_terms($product->get_id(), (int) get_option('default_product_cat', 0), 'product_cat');
+					}
 				}
 			}
 		}
@@ -91,40 +97,44 @@ class Rule {
 			throw new \Exception();
 		}
 		$rule = new Rule();
-		
+		$rule->populateFromArray($arr);
+		return $rule;
+	}
+	
+	public function populateFromArray($arr) {
 		if (isset($arr['name'])) {
-			$rule->setName( $arr['name'] );
+			$this->setName( $arr['name'] );
 		}
 		
-		$rule->setIsEnabled(null, (bool) ( $arr['enable'] ?? (!empty($arr['enable_new']) || !empty($arr['enable_existing']) || !empty($arr['enable_daily'])) ));
+		$this->setIsEnabled(null, (bool) ( $arr['enable'] ?? (!empty($arr['enable_new']) || !empty($arr['enable_existing']) || !empty($arr['enable_daily'])) ));
 		
 		if (!empty($arr['enable_new'])) {
-			$rule->setIsEnabled(self::ENABLED_FOR_NEW_PRODUCTS);
+			$this->setIsEnabled(self::ENABLED_FOR_NEW_PRODUCTS);
 		}
 		
 		if (!empty($arr['enable_existing'])) {
-			$rule->setIsEnabled(self::ENABLED_FOR_EXISTING_PRODUCTS);
+			$this->setIsEnabled(self::ENABLED_FOR_EXISTING_PRODUCTS);
 		}
 		
 		if (!empty($arr['enable_schedule'])) {
-			$rule->setIsEnabled(self::ENABLED_SCHEDULE);
+			$this->setIsEnabled(self::ENABLED_SCHEDULE);
 		}
 		
 		if (!empty($arr['enable_schedule_daily'])) {
-			$rule->setIsScheduleEnabled(self::SCHEDULE_DAILY);
+			$this->setIsScheduleEnabled(self::SCHEDULE_DAILY);
 		}
 		
 		if (!empty($arr['enable_daily'])) {
-			$rule->setIsEnabled(self::ENABLED_SCHEDULE);
-			$rule->setIsScheduleEnabled(self::SCHEDULE_DAILY);
+			$this->setIsEnabled(self::ENABLED_SCHEDULE);
+			$this->setIsScheduleEnabled(self::SCHEDULE_DAILY);
 		}
 		
 		if (empty($arr['conditions_enable']) && !isset($arr['terms'])) {
-			$rule->setIsConditionsEnabled(false);
+			$this->setIsConditionsEnabled(false);
 		}
 		
 		if (!empty($arr['conditions_any'])) {
-			$rule->setIsConditionsAny();
+			$this->setIsConditionsAny();
 		}
 		
 		if (isset($arr['conditions'])) {
@@ -134,9 +144,9 @@ class Rule {
 				throw new \Exception();
 			}
 			
-			array_map(function($conditionData) use ($rule) {
+			array_map(function($conditionData) {
 				try {
-					$rule->addCondition( RuleCondition::fromArray($conditionData) );
+					$this->addCondition( RuleCondition::fromArray($conditionData) );
 				} catch (\Exception $ex) { }
 			}, $arr['conditions']);
 		}
@@ -149,7 +159,7 @@ class Rule {
 				
 				foreach ($arr[$arrKey] as $action) {
 					try {
-						$rule->addAction( $action['action'], (int) $action['itemId'], (bool) $isFalse );
+						$this->addAction( $action['action'], (int) $action['itemId'], (bool) $isFalse );
 					} catch (\Exception $ex) { }
 				}
 			}
@@ -161,18 +171,16 @@ class Rule {
 			}
 			
 			foreach ($arr['terms'] as $taxonomy => $terms) {
-				array_map(function($termId) use ($rule, $taxonomy, $arr) {
+				array_map(function($termId) use ($taxonomy, $arr) {
 					try {
-						$rule->addAction( $taxonomy, (int) $termId );
+						$this->addAction( $taxonomy, (int) $termId );
 						if (empty($arr['positive_only'])) {
-							$rule->addAction( $taxonomy.'_remove', (int) $termId, true );
+							$this->addAction( $taxonomy.'_remove', (int) $termId, true );
 						}
 					} catch (\Exception $ex) { }
 				}, $terms);
 			}
 		}
-		
-		return $rule;
 	}
 	
 	function getId() {

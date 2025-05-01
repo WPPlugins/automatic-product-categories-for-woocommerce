@@ -1,7 +1,10 @@
 /*!
-This file is part of Automatic Product Categories for WooCommerce, by BerryPress.
- For licensing and copyright notices, please see ../../../license.txt. The SCSS source file is ./admin.scss
-*/
+ * Berrypress SCSS Framework
+ * Copyright (c) 2025 BerryPress
+ * Licensed under the GNU GPL v3.0
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ */
 .berrypress-page h3 {
   margin: 0;
   color: #5A607F;
@@ -33,6 +36,12 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group h3 {
   flex: 0 0 100px;
 }
+@media (min-width: 500px) {
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group.php-apc-rule-edit-group-status {
+    padding-left: 120px;
+    margin-bottom: 15px;
+  }
+}
 .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group > .php-apc-rule-edit-settings {
   flex: 1; /* Takes up remaining space, min 240px */
   min-width: 240px;
@@ -52,18 +61,50 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 }
 .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-label > .php-apc-rule-edit-settings {
   border: 1px solid #e6e9f4;
-  padding: 25px 25px 15px;
+  padding: 15px 25px 15px;
   min-height: 100px;
-  padding-top: 35px;
+}
+@media (min-width: 981px) {
+  .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-label > .php-apc-rule-edit-settings {
+    padding-top: 25px;
+  }
 }
 .berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-status {
   padding-top: 30px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-groups h3 {
+  padding-top: 5px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table .php-apc-rule-edit-group-groups .php-apc-group-description {
+  margin-bottom: 15px;
 }
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > *,
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > * {
   margin-right: 4px;
   margin-bottom: 4px;
   vertical-align: middle;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > .select2,
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .select2 {
+  margin-bottom: 0;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > .select2 .select2-dropdown,
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .select2 .select2-dropdown {
+  top: -2px;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li .select2-selection.select2-selection--single,
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li .select2-selection.select2-selection--single {
+  margin-bottom: 4px;
+  display: inline-block;
+  vertical-align: middle;
+}
+.berrypress-page table.php-apc-rules.berrypress-table td.hidden,
+.berrypress-page table.php-apc-rules.berrypress-table th.hidden {
+  width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  font-size: 0;
 }
 .berrypress-page table.php-apc-rules.berrypress-table thead .check-column {
   width: 70px;
@@ -177,9 +218,12 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 }
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody td.column-name h2 {
   line-height: 30px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-rule-edit,
-.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.hidden,
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tr.php-apc-template {
   display: none;
 }
@@ -206,5 +250,3 @@ This file is part of Automatic Product Categories for WooCommerce, by BerryPress
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td::before {
   display: none;
 }
-
-/*# sourceMappingURL=admin.css.map */
