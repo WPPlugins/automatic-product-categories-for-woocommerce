@@ -63,7 +63,7 @@ class Rule {
 					}
 				}
 			} else {
-				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, false);
+				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $action['action'], $product, false);
 				if ($itemId) {
 					wp_set_object_terms($product->get_id(), $itemId, $action['action'], true);
 					if ($action['action'] == 'product_cat') {
