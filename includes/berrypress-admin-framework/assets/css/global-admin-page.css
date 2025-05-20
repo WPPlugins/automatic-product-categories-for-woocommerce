@@ -5,6 +5,14 @@
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
+@keyframes berrypress-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
 .berrypress-page button,
 .berrypress-page .button,
 .berrypress-page .wp-core-ui .button,
@@ -87,124 +95,6 @@
   background-size: 16px auto;
 }
 
-@font-face {
-  font-family: "Material Symbols Rounded BerryPress";
-  font-style: normal;
-  font-weight: 400;
-  src: url("../font/MaterialSymbolsRounded.woff2") format("woff2");
-  font-display: block;
-}
-.berrypress-icon-filled {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
-}
-
-[class^=berrypress-icon-], [class*=" berrypress-icon-"] {
-  display: inline-block;
-  font-style: unset !important;
-  visibility: hidden;
-  width: 1em;
-}
-[class^=berrypress-icon-]::before, [class*=" berrypress-icon-"]::before {
-  font-family: "Material Symbols Rounded BerryPress", sans-serif;
-}
-
-.berrypress-font-loaded [class^=berrypress-icon-], [class*=" berrypress-icon-"] {
-  visibility: visible;
-  width: auto;
-}
-
-i.berrypress-icon-search::before {
-  content: "search";
-}
-
-i.berrypress-icon-home::before {
-  content: "home";
-}
-
-i.berrypress-icon-settings::before {
-  content: "settings";
-}
-
-i.berrypress-icon-check::before {
-  content: "check";
-}
-
-i.berrypress-icon-radio_button_checked::before {
-  content: "radio_button_checked";
-}
-
-i.berrypress-icon-radio_button_unchecked::before {
-  content: "radio_button_unchecked";
-}
-
-i.berrypress-icon-expand_more::before {
-  content: "expand_more";
-}
-
-i.berrypress-icon-close::before {
-  content: "close";
-}
-
-i.berrypress-icon-error_outline::before {
-  content: "error_outline";
-}
-
-i.berrypress-icon-first_page::before {
-  content: "first_page";
-}
-
-i.berrypress-icon-menu::before {
-  content: "menu";
-}
-
-i.berrypress-icon-help::before {
-  content: "help";
-}
-
-i.berrypress-icon-star::before {
-  content: "star";
-}
-
-i.berrypress-icon-lock::before {
-  content: "lock";
-}
-
-i.berrypress-icon-warning::before {
-  content: "warning";
-}
-
-i.berrypress-icon-library_books::before {
-  content: "library_books";
-}
-
-i.berrypress-icon-question_mark::before {
-  content: "question_mark";
-}
-
-i.berrypress-icon-key_vertical::before {
-  content: "key_vertical";
-}
-
-i.berrypress-icon-check_circle::before {
-  content: "check_circle";
-}
-
-i.berrypress-icon-sync_alt::before {
-  content: "sync_alt";
-}
-
-i.berrypress-icon-play_arrow::before {
-  content: "play_arrow";
-}
-
-i.berrypress-icon-filter_alt::before {
-  content: "filter_alt";
-}
-
-i.berrypress-icon-sync_alt::before {
-  content: "sync_alt";
-}
-
 .berrypress-page input[type=submit].berrypress-btn,
 .berrypress-page .berrypress-btn {
   cursor: pointer;
@@ -215,6 +105,7 @@ i.berrypress-icon-sync_alt::before {
   line-height: 24px;
   border: 1px solid #d7dbec;
   text-align: center;
+  transition: background 0.3s ease, opacity 0.3s ease;
 }
 .berrypress-page input[type=submit].berrypress-btn-primary,
 .berrypress-page .berrypress-btn-primary {
@@ -225,7 +116,7 @@ i.berrypress-icon-sync_alt::before {
 }
 .berrypress-page input[type=submit].berrypress-btn-primary:hover,
 .berrypress-page .berrypress-btn-primary:hover {
-  box-shadow: inset 0 0 10px rgba(41, 47, 81, 0.4);
+  background-color: rgb(7.42875, 77.47125, 247.27125);
 }
 .berrypress-page input[type=submit].berrypress-btn-primary i,
 .berrypress-page .berrypress-btn-primary i {
@@ -239,13 +130,11 @@ i.berrypress-icon-sync_alt::before {
 .berrypress-page .berrypress-btn-secondary {
   background-color: #f5f6fa;
   color: #131523;
-  border-color: #d7dbec;
   white-space: nowrap;
-  box-shadow: inset 0 0 5px rgba(90, 96, 127, 0.2);
 }
 .berrypress-page input[type=submit].berrypress-btn-secondary:hover,
 .berrypress-page .berrypress-btn-secondary:hover {
-  box-shadow: inset 0 0 12px rgba(41, 47, 81, 0.2);
+  background-color: rgb(236.5, 238.35, 245.75);
 }
 .berrypress-page input[type=submit].berrypress-btn-secondary i,
 .berrypress-page .berrypress-btn-secondary i {
@@ -260,11 +149,10 @@ i.berrypress-icon-sync_alt::before {
 }
 .berrypress-page .berrypress-btn.berrypress-btn-icon {
   background-color: #f5f6fa;
-  box-shadow: inset 0 0 5px rgba(90, 96, 127, 0.2);
 }
 .berrypress-page .berrypress-btn.berrypress-btn-icon:hover {
   color: #131523;
-  box-shadow: inset 0 0 12px rgba(41, 47, 81, 0.2);
+  background-color: #FEFEFE;
 }
 .berrypress-page .berrypress-btn-icon {
   width: 30px;
@@ -290,24 +178,31 @@ i.berrypress-icon-sync_alt::before {
   font-weight: 500;
   text-decoration: underline;
 }
-.berrypress-page .berrypress-btn {
-  transition: background 0.3s ease, opacity 0.3s ease;
-}
 .berrypress-page .berrypress-btn.berrypress-btn-loading {
-  background-color: #e6e9f4;
   cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.8;
 }
 .berrypress-page .berrypress-btn.berrypress-btn-loading i {
-  animation: berrypress-spin 1.6s linear infinite;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  margin-top: -2px;
+  border: 2px solid #5A607F;
+  border-bottom-color: #d7dbec;
+  border-left-color: #d7dbec;
+  border-radius: 50%;
+  animation: berrypress-spin 1s linear infinite;
 }
 .berrypress-page .berrypress-btn.berrypress-btn-loading i::before {
-  content: "loop";
+  content: "";
 }
 .berrypress-page .berrypress-btn.berrypress-btn-success {
   cursor: not-allowed;
+  pointer-events: none;
 }
 .berrypress-page .berrypress-btn.berrypress-btn-success i::before {
-  content: "check";
+  content: "\e5ca";
 }
 
 .berrypress-form-vertical .berrypress-field-wrapper {
@@ -360,8 +255,8 @@ i.berrypress-icon-sync_alt::before {
 
 .berrypress-page select,
 .berrypress-page input[type=email],
+.berrypress-page input[type=number],
 .berrypress-page input[type=text] {
-  min-width: 100px;
   height: 30px;
   padding: 0 12px;
   line-height: 28px;
@@ -371,14 +266,21 @@ i.berrypress-icon-sync_alt::before {
 }
 .berrypress-page select:focus,
 .berrypress-page input[type=email]:focus,
+.berrypress-page input[type=number]:focus,
 .berrypress-page input[type=text]:focus {
   border: 1px solid #a1a7c4;
   box-shadow: unset;
   outline: unset;
 }
+.berrypress-page select,
+.berrypress-page input[type=email],
+.berrypress-page input[type=text] {
+  min-width: 100px;
+}
 .berrypress-page select {
   padding-right: 30px;
 }
+
 .berrypress-page input[type=checkbox] {
   appearance: none;
   width: 18px;
@@ -399,7 +301,7 @@ i.berrypress-icon-sync_alt::before {
   border-color: #1658f8;
 }
 .berrypress-page input[type=checkbox]:checked::before {
-  content: "check";
+  content: "\e5ca";
   font-family: "Material Symbols Rounded BerryPress";
   font-size: 18px;
   color: #fff;
@@ -423,6 +325,7 @@ i.berrypress-icon-sync_alt::before {
   background-color: #e6e9f4;
   border-color: #a1a7c4;
 }
+
 .berrypress-page .berrypress-switch input[type=checkbox] {
   appearance: none;
   width: 30px;
@@ -465,6 +368,7 @@ i.berrypress-icon-sync_alt::before {
 .berrypress-page .berrypress-switch input[type=checkbox]:focus {
   outline: none;
 }
+
 .berrypress-page input[type=radio] {
   position: absolute;
   opacity: 0;
@@ -510,6 +414,7 @@ i.berrypress-icon-sync_alt::before {
   border-color: #a1a7c4;
   opacity: 0.4;
 }
+
 .berrypress-page .berrypress-file-upload {
   display: flex;
   align-items: center;
@@ -758,7 +663,7 @@ i.berrypress-icon-sync_alt::before {
   font-weight: 500;
   padding: 8px;
   text-align: left;
-  border-bottom: 1px solid #d7dbec;
+  border-bottom: 1px solid #e6e9f4;
 }
 .berrypress-page table.berrypress-table tbody tr {
   background: transparent;
@@ -769,7 +674,7 @@ i.berrypress-icon-sync_alt::before {
 .berrypress-page table.berrypress-table tbody td {
   padding: 10px;
   text-align: left;
-  border-bottom: 1px solid #d7dbec;
+  border-bottom: 1px solid #e6e9f4;
   vertical-align: middle;
 }
 .berrypress-page table.berrypress-table tbody h2 {

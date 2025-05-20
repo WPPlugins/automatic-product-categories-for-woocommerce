@@ -1,31 +1,108 @@
 === Automatic Product Categories for WooCommerce ===
 Contributors: berrypress
-Tags: ecommerce, product categories
+Tags: woocommerce, categories, tags, automation, bulk edit, product rules, product management
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Automatically assign product categories to new and existing products based on rules you define.
+Automatically assign WooCommerce product categories and tags using smart, rule-based automation. Save time managing products at scale.
 
 == Description ==
 
-This plugins adds an "Automatic Categories" item to the Products menu in the WordPress admin, which allows the user to set up rules for automatic product category assignment. Rules can be applied:
+**Save hours of manual work by automating how your WooCommerce products are categorized.**
 
-- Automatically to new and/or existing products when created or saved, respectively
-- Manually on all existing products from the Products > Automatic Categories screen.
+Automatic Product Categories helps you keep your store structured, searchable, and up-to-date — whether you're managing 30 or 3,000 products.
 
-== Frequently Asked Questions ==
+Define flexible rules to assign product categories, tags based on product data, events, or schedules — no coding required.
 
-== Installation ==
+---
 
-This plugin can be installed under Plugins > Add New Plugin, either by searching for the plugin title or by downloading the plugin zip file and uploading it via the Upload Plugin feature.
+== Features ==
+
+✅ Rule-based automation for WooCommerce products
+✅ Automatically assign (add or remove) categories and tags based on product data
+✅ Conditions based on product title, price, stock, description, and more
+✅ Support for custom fields
+✅ Event triggers (on product creation or update)
+✅ Scheduled rule execution (run daily)
+✅ Works with variable, grouped, and simple products
+
+---
+
+== 🚀 Pro Features ==
+
+🔥 Rule filtering and search
+🔥 Rule groups for better organization
+🔥 Import/export rules across sites
+🔥 Support for custom taxonomies (e.g. brands, attributes)
+🔥 Scheduled rule execution (e.g. run hourly, daily, weekly)
+🔥 Priority support from the BerryPress team
+
+Planned features:
+🔥 Scheduled rule execution on specific dates
+🔥 Dry run mode to preview rule impact
+🔥 Rule execution logs
+
+The Pro version is coming soon! Be the first to hear about the launch, get early access, tutorials, and exclusive launch discounts —
+**[Join the waitlist](https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches)**
+
+---
+
+== 📚 Documentation ==
+Full setup instructions
+https://berrypress.co/docs/automatic-product-categories-for-woocommerce/
+
+
+---
+
+== 📦 Installation ==
+
+1. Upload the plugin files to the `/wp-content/plugins/automatic-product-categories` directory or install via the WordPress Plugins screen.
+2. Activate the plugin.
+3. Go to **Products → Auto Categories** in the admin menu.
+4. Start creating rules to automate your product categorization.
+
+---
+
+== Screenshots ==
+
+1. Rule editor with flexible condition logic
+2. Settings
+3. Condition example
+4. Condition example
+5. Rule settings
+6. Category select search (PRO)
+7. Custom taxonomy support (PRO)
+8. Import/export interface (PRO)
+---
+
+== FAQ ==
+
+= Does this work with custom taxonomies like brands? =
+Yes! With Pro version you can target any custom taxonomy, including ones registered by plugins like "Perfect Brands for WooCommerce".
+
+= Can I schedule rules to run on specific days or intervals? =
+Yes. Rules can be scheduled to run daily. With Pro version, hourly, daily, weekly, or monthly.
+
+= Can I assign or remove tags/categories in bulk? =
+Yes — using rule actions based on defined conditions.
+
+= Are custom fields supported? =
+Support for custom fields and advanced logic is available in the Pro version.
+
 
 == Changelog ==
 
-=== 1.1.54 ===
+=== 1.1.6 ===
+- Styling changes, optimize icon font size
+- Minify CSS files
+- Plugin check fixes
+- Page length option save
+
+=== 1.1.5 ===
 - Fix potential memory issues
 
 === 1.1.4 ===

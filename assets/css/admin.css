@@ -5,6 +5,99 @@
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
+.berrypress-page .tablenav-pages {
+  margin-right: 20px;
+  line-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+@media (min-width: 1400px) {
+  .berrypress-page .tablenav-pages {
+    gap: 20px;
+  }
+}
+.berrypress-page .tablenav-pages input[type=text] {
+  min-width: 50px;
+  min-height: 26px;
+}
+.berrypress-page .tablenav-pages .displaying-num {
+  color: #7e84a3;
+}
+.berrypress-page .tablenav-pages .paging-input {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.berrypress-page .tablenav-pages .pagination-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true],
+.berrypress-page .tablenav-pages .pagination-links a span[aria-hidden=true] {
+  visibility: hidden;
+  position: relative;
+  display: inline-flex;
+  font-family: "Material Symbols Rounded BerryPress", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  background-color: transparent !important;
+  font-size: 0;
+}
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true].disabled,
+.berrypress-page .tablenav-pages .pagination-links a span[aria-hidden=true].disabled {
+  opacity: 0.4;
+}
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]::before,
+.berrypress-page .tablenav-pages .pagination-links a span[aria-hidden=true]::before {
+  visibility: visible;
+  content: "";
+  font-size: 16px;
+  position: relative;
+  top: 0;
+  left: 0;
+  text-align: center;
+  color: #5A607F;
+}
+.berrypress-page .tablenav-pages .pagination-links .button {
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  display: inline-flex;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+.berrypress-page .tablenav-pages .pagination-links .button:disabled {
+  border: 1px solid transparent;
+}
+.berrypress-page .tablenav-pages .pagination-links .button:hover {
+  background-color: #f5f6fa;
+}
+.berrypress-page .tablenav-pages .pagination-links .button:focus {
+  outline: none;
+  color: #1658f8;
+  box-shadow: unset;
+  border: 1px solid #d7dbec;
+}
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]:first-of-type::before,
+.berrypress-page .tablenav-pages .pagination-links a.first-page span[aria-hidden=true]::before {
+  content: "\eac3";
+}
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]:nth-of-type(2)::before,
+.berrypress-page .tablenav-pages .pagination-links a.prev-page span[aria-hidden=true]::before {
+  content: "\e314";
+}
+.berrypress-page .tablenav-pages .pagination-links .paging-input + a.next-page span[aria-hidden=true]::before,
+.berrypress-page .tablenav-pages .pagination-links .paging-input + span[aria-hidden=true]:nth-last-of-type(2):not(.tablenav-paging-text)::before {
+  content: "\e315";
+}
+.berrypress-page .tablenav-pages .pagination-links a.last-page span[aria-hidden=true]::before,
+.berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]:last-of-type::before {
+  content: "\eac9";
+}
+
 .berrypress-page h3 {
   margin: 0;
   color: #5A607F;
@@ -98,6 +191,9 @@
   display: inline-block;
   vertical-align: middle;
 }
+.berrypress-page table.php-apc-rules.berrypress-table tr:not(.php-apc-rule-edit):hover {
+  background-color: #fafbfd;
+}
 .berrypress-page table.php-apc-rules.berrypress-table td.hidden,
 .berrypress-page table.php-apc-rules.berrypress-table th.hidden {
   width: 0;
@@ -108,7 +204,7 @@
 }
 .berrypress-page table.php-apc-rules.berrypress-table thead .check-column {
   width: 70px;
-  border-bottom: 1px solid #d7dbec;
+  border-bottom: 1px solid #e6e9f4;
 }
 .berrypress-page table.php-apc-rules.berrypress-table thead .check-column input {
   margin-left: 8px;
@@ -124,7 +220,7 @@
   text-align: left;
   vertical-align: middle;
   padding: 0 0 0 12px !important;
-  border-bottom: 1px solid #d7dbec;
+  border-bottom: 1px solid #e6e9f4;
 }
 .berrypress-page table.php-apc-rules.berrypress-table tbody .check-column label {
   position: initial;
@@ -205,7 +301,7 @@
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small tbody tr th.check-column {
   width: 60px !important;
   display: inline-block;
-  border-bottom: 1px solid #f5f6fa;
+  border-bottom: 1px solid #e6e9f4;
   padding: 15px 0 0 15px !important;
   height: 45px;
 }
@@ -239,7 +335,7 @@
   justify-content: flex-start;
   flex-wrap: wrap;
   padding: 8px 15px;
-  border-bottom: 1px solid #f5f6fa;
+  border-bottom: 1px solid #e6e9f4;
 }
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action {
   border-color: #e6e9f4;
@@ -249,4 +345,30 @@
 }
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td::before {
   display: none;
+}
+
+#screen-options-apply.button-primary {
+  cursor: pointer;
+  padding: 2px 24px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  border: 1px solid #d7dbec;
+  text-align: center;
+  transition: background 0.3s ease, opacity 0.3s ease;
+  background-color: #1658f8;
+  color: #fff;
+  border-color: #1658f8;
+  white-space: nowrap;
+}
+#screen-options-apply.button-primary:hover {
+  background-color: rgb(7.42875, 77.47125, 247.27125);
+}
+#screen-options-apply.button-primary i {
+  font-size: 18px;
+  line-height: 18px;
+  vertical-align: middle;
+  position: relative;
+  left: -5px;
 }

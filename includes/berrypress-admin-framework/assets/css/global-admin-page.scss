@@ -9,20 +9,26 @@
 @use "abstracts/variables";
 @use "abstracts/mixins";
 @use "abstracts/functions";
+@use "abstracts/keyframes";
 
 // Import base styles
 @use "base/reset";
 @use "base/typography";
 @use "base/menu_item";
-@use "base/material_icons";
+// @use "base/material_icons"; // moved to global
 
 // Import component styles
 @use "components/buttons";
 @use "components/form/forms";
 @use "components/form/form_fields";
+@use "components/form/form_field_checkbox";
+@use "components/form/form_field_switch";
+@use "components/form/form_field_radio";
+@use "components/form/form_field_file_upload";
 @use "components/form/select_woo";
 @use "components/modals";
 @use "components/table";
+
 //@use "components/notices"; // moved to global
 @use "components/tooltips";
 

@@ -15,7 +15,7 @@
 namespace Penthouse\AutomaticProductCategories;
 
 class AutomaticProductCategories {
-	const VERSION = '1.1.5', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.1.6', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass;
@@ -31,10 +31,18 @@ class AutomaticProductCategories {
 	public function __construct() {
 		add_action('current_screen', [$this, 'onCurrentScreen']);
 		add_action('admin_menu', [$this, 'onAdminMenu']);
+		add_filter('set-screen-option', [$this, 'filterSubmittedScreenOption'], 10, 3);
 		add_action('save_post_product', [$this, 'processNewProduct'], 10, 3);
 		add_action('woocommerce_update_product', [$this, 'processExistingProduct'], 10, 2);
 		add_action('penthouse_apc_daily_rules', [$this, 'processProductsDaily']);
 		add_action('wp_ajax_php_apc_run_rule', [$this, 'runRuleAjax']);
+	}
+	
+	public function filterSubmittedScreenOption($valueToSave, $screenOptionName, $submittedValue) {
+		if ($screenOptionName == 'berrypress_page_automatic_product_categories_for_woocommerce_per_page') {
+			return max(1, (int) $submittedValue);
+		}
+		return $valueToSave;
 	}
 	
 	public function ruleClass() {
@@ -108,12 +116,15 @@ class AutomaticProductCategories {
 	
 	public function onCurrentScreen($screen) {
 
-		wp_enqueue_style('berrypress_global_admin', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin.css', __FILE__), null, self::VERSION);
+		wp_enqueue_style('berrypress_global_admin', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin.min.css', __FILE__), null, self::VERSION);
 
 		if ( $screen->id == 'berrypress_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
+			
+			// per wordpress/wp-admin/plugins.php
+			add_screen_option('per_page', ['default' => 20]);
 
-			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin.css', __FILE__), null, self::VERSION);
-			wp_enqueue_style('berrypress_global_admin_page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page.css', __FILE__), null, self::VERSION);
+			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin.min.css', __FILE__), null, self::VERSION);
+			wp_enqueue_style('berrypress_global_admin_page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page.min.css', __FILE__), null, self::VERSION);
 			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.js', __FILE__), ['wp-i18n'], self::VERSION, true);
 			wp_set_script_translations('php_auto_productcats_admin', 'automatic-product-categories-for-woocommerce');
 
@@ -180,6 +191,7 @@ class AutomaticProductCategories {
 			$fromPost = true;
 			if (isset($_POST['php_apc_chunks']) && is_array($_POST['php_apc_chunks'])) {
 				$submittedData = [];
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the ruleFromArray() function handles unslashing/sanitization
 				foreach ($_POST['php_apc_chunks'] as $chunkString) {
 					parse_str($chunkString, $chunk);
 					$submittedData = array_merge($submittedData, $chunk['php_apc'] ?? []);
@@ -382,7 +394,11 @@ class AdminPage extends \BerryPress\Admin\Page {
 		return admin_url('admin.php?page=automatic-product-categories-for-woocommerce');
 	}
 	
-	public function body() {$per_page = 20;
+	public function body() {
+		$per_page = (int) get_user_meta(get_current_user_id(), 'berrypress_page_automatic_product_categories_for_woocommerce_per_page', true);
+		if (!$per_page) {
+			$per_page = 20;
+		}
 ?>
 		<div id="php-apc-admin-page">
 			<div id="php-apc-admin-page-header">
@@ -392,7 +408,10 @@ class AdminPage extends \BerryPress\Admin\Page {
 				</div>
 				<div id="php-apc-admin-page-body-main">
 					<form method="post">
-						<input type="hidden" name="php_apc_save_range_start" value="<?php echo((int) (($_GET['paged'] ?? 1) - 1) * $per_page); ?>">
+						<input type="hidden" name="php_apc_save_range_start" value="<?php
+							// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Recommended -- sanitized via int cast; only numbers are supported so slashing is not an issue; non-persistent so no csrf risk
+							echo((int) (($_GET['paged'] ?? 1) - 1) * $per_page);
+						?>">
 						<input type="hidden" name="php_apc_save_range_length" value="<?php echo((int) $per_page); ?>">
 						<?php AutomaticProductCategories::instance()->rulesListTable->display(); ?>
 					</form>

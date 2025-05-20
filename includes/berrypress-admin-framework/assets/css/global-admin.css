@@ -25,95 +25,107 @@
 }
 
 i.berrypress-icon-search::before {
-  content: "search";
+  content: "\e8b6";
 }
 
 i.berrypress-icon-home::before {
-  content: "home";
+  content: "\e88a";
 }
 
 i.berrypress-icon-settings::before {
-  content: "settings";
+  content: "\e8b8";
 }
 
 i.berrypress-icon-check::before {
-  content: "check";
+  content: "\e5ca";
 }
 
 i.berrypress-icon-radio_button_checked::before {
-  content: "radio_button_checked";
+  content: "\e837";
 }
 
 i.berrypress-icon-radio_button_unchecked::before {
-  content: "radio_button_unchecked";
+  content: "\e836";
 }
 
 i.berrypress-icon-expand_more::before {
-  content: "expand_more";
+  content: "\e5cf";
 }
 
 i.berrypress-icon-close::before {
-  content: "close";
+  content: "\e5cd";
 }
 
 i.berrypress-icon-error_outline::before {
-  content: "error_outline";
+  content: "\e001";
 }
 
 i.berrypress-icon-first_page::before {
-  content: "first_page";
+  content: "\e5dc";
 }
 
 i.berrypress-icon-menu::before {
-  content: "menu";
+  content: "\e5d2";
 }
 
 i.berrypress-icon-help::before {
-  content: "help";
+  content: "\e887";
 }
 
 i.berrypress-icon-star::before {
-  content: "star";
+  content: "\e838";
 }
 
 i.berrypress-icon-lock::before {
-  content: "lock";
+  content: "\e897";
 }
 
 i.berrypress-icon-warning::before {
-  content: "warning";
+  content: "\e002";
 }
 
 i.berrypress-icon-library_books::before {
-  content: "library_books";
+  content: "\e02f";
 }
 
 i.berrypress-icon-question_mark::before {
-  content: "question_mark";
+  content: "\e8af";
 }
 
 i.berrypress-icon-key_vertical::before {
-  content: "key_vertical";
+  content: "\e73c";
 }
 
 i.berrypress-icon-check_circle::before {
-  content: "check_circle";
+  content: "\e86c";
 }
 
 i.berrypress-icon-sync_alt::before {
-  content: "sync_alt";
+  content: "\ea18";
 }
 
 i.berrypress-icon-play_arrow::before {
-  content: "play_arrow";
+  content: "\e037";
 }
 
 i.berrypress-icon-filter_alt::before {
-  content: "filter_alt";
+  content: "\ef4f";
 }
 
-i.berrypress-icon-sync_alt::before {
-  content: "sync_alt";
+i.berrypress-icon-keyboard_arrow_left::before {
+  content: "\e314";
+}
+
+i.berrypress-icon-keyboard_double_arrow_left::before {
+  content: "\eac3";
+}
+
+i.berrypress-icon-keyboard_arrow_right::before {
+  content: "\e315";
+}
+
+i.berrypress-icon-keyboard_double_arrow_right::before {
+  content: "\eac9";
 }
 
 /*!

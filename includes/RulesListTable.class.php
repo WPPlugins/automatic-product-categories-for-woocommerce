@@ -29,7 +29,10 @@ class RulesListTable extends \WP_List_Table {
 	}
 
 	public function prepare_items() {
-		$per_page = 20;
+		$per_page = (int) get_user_meta(get_current_user_id(), 'berrypress_page_automatic_product_categories_for_woocommerce_per_page', true);
+		if (!$per_page) {
+			$per_page = 20;
+		}
 		$this->items = AutomaticProductCategories::instance()->getSavedRules();
 		$this->set_pagination_args(
 			array(
@@ -37,6 +40,7 @@ class RulesListTable extends \WP_List_Table {
 				'per_page'    => $per_page,
 			)
 		);
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Recommended -- sanitized via int cast; only numbers are supported so slashing is not an issue; non-persistent so no csrf risk
 		$this->items = array_slice($this->items, (((int) ($_GET['paged'] ?? 1)) - 1) * $per_page, $per_page);
 	}
 
@@ -237,7 +241,7 @@ class RulesListTable extends \WP_List_Table {
 		}
 		?>
         <div class="alignleft actions">
-            <button class="berrypress-btn berrypress-btn-secondary berrypress-btn-save">
+            <button class="berrypress-btn berrypress-btn-primary berrypress-btn-save">
 				<?php esc_html_e('Save', 'automatic-product-categories-for-woocommerce' ); ?>
             </button>
             <button class="berrypress-btn berrypress-btn-secondary php-apc-run-rules" type="button">

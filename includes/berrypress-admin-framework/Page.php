@@ -16,7 +16,7 @@ abstract class Page {
     $logo = plugin_dir_url(dirname(__DIR__)) . 'assets/img/logo.svg';
 	$nav = apply_filters('berrypress_admin_page_nav', [
 		[
-			'link' => '?page='.rawurlencode($_GET['page']),
+			'link' => static::getUrl(),
 			'icon' => 'berrypress-icon-filter_alt',
 			'title' => __('Rules', 'automatic-product-categories-for-woocommerce'),
 			'active' => true
