@@ -46,7 +46,8 @@ class RulesListTable extends \WP_List_Table {
 
 
 	public function display_rows_or_placeholder() {
-		$rule = new (AutomaticProductCategories::instance()->ruleClass())();
+		$ruleClass = AutomaticProductCategories::instance()->ruleClass();
+		$rule = new $ruleClass();
 		$rule->setId(0);
 		echo('<tr class="php-apc-template">');
 		$this->single_row_columns($rule);

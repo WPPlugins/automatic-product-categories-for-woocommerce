@@ -4,7 +4,7 @@ Tags: woocommerce, categories, tags, automation, bulk edit, product rules, produ
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,7 +16,7 @@ Automatically assign WooCommerce product categories and tags using smart, rule-b
 
 Automatic Product Categories helps you keep your store structured, searchable, and up-to-date — whether you're managing 30 or 3,000 products.
 
-Define flexible rules to assign product categories, tags based on product data, events, or schedules — no coding required.
+Define flexible rules to assign product categories and tags based on product data, events, or schedules — no coding required.
 
 ---
 
@@ -62,7 +62,7 @@ https://berrypress.co/docs/automatic-product-categories-for-woocommerce/
 
 1. Upload the plugin files to the `/wp-content/plugins/automatic-product-categories` directory or install via the WordPress Plugins screen.
 2. Activate the plugin.
-3. Go to **Products → Auto Categories** in the admin menu.
+3. Go to **BerryPress → Automatic Product Categories** in the admin menu.
 4. Start creating rules to automate your product categorization.
 
 ---
@@ -84,8 +84,8 @@ https://berrypress.co/docs/automatic-product-categories-for-woocommerce/
 = Does this work with custom taxonomies like brands? =
 Yes! With Pro version you can target any custom taxonomy, including ones registered by plugins like "Perfect Brands for WooCommerce".
 
-= Can I schedule rules to run on specific days or intervals? =
-Yes. Rules can be scheduled to run daily. With Pro version, hourly, daily, weekly, or monthly.
+= Can I schedule rules to run at specific intervals? =
+Yes. Rules can be scheduled to run daily. With the Pro version, hourly, daily, weekly, and monthly schedules are supported.
 
 = Can I assign or remove tags/categories in bulk? =
 Yes — using rule actions based on defined conditions.
@@ -95,6 +95,9 @@ Support for custom fields and advanced logic is available in the Pro version.
 
 
 == Changelog ==
+
+=== 1.1.7 ===
+- Syntax fix for old php
 
 === 1.1.6 ===
 - Styling changes, optimize icon font size
