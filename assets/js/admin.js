@@ -77,11 +77,14 @@ jQuery(document).ready(function($) {
 			function onFail() {
 				alert( wp.i18n.__('Something went wrong while running a rule.', 'automatic-product-categories-for-woocommerce') );
 			}
+
+			var request = wp.hooks.applyFilters('php-apc-run-rules', ($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule');
 			
 			$.post(
 				ajaxurl,
-				($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule',
+				request,
 				function(response) {
+					wp.hooks.doAction('php-apc-ran-rules', response, request);
 					if (response.success) {
 						$button.addClass('berrypress-btn-success');
 						setTimeout(function() {
@@ -141,12 +144,17 @@ jQuery(document).ready(function($) {
 				var actionType = '[actions]', actionTypeNot = '[actions_false]';
 			}
 			
-			var conditionId = null, fieldName;
+			var conditionId = null, fieldName, $prevLi = $li.prev();
 			$li.find('select').each(function() {
 				var $field = $(this);
 				fieldName = $field.attr('name');
 				if (conditionId === null) {
-					conditionId = parseInt(fieldName.substring(fieldName.lastIndexOf('[') + 1, fieldName.length - 1)) + 1;
+					if ($prevLi.length) {
+						var prevFieldName = $prevLi.find('select').attr('name');
+						conditionId = parseInt(prevFieldName.substring(prevFieldName.lastIndexOf('[') + 1, prevFieldName.length - 1)) + 1;
+					} else {
+						conditionId = 0;
+					}
 				}
 				$field.attr('name', fieldName.substring(0, fieldName.lastIndexOf('[')).replace(actionTypeNot, actionType) + '[' + conditionId + ']');
 				$field.val( $field.children().first().val() ).trigger('change');

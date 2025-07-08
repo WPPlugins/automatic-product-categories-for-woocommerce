@@ -692,7 +692,7 @@
 }
 .berrypress-page table.berrypress-table tbody tr.no-items td::before {
   font-family: "Material Symbols Rounded BerryPress", sans-serif;
-  content: "error_outline";
+  content: "\e001";
   display: block;
   font-size: 24px;
   margin-bottom: 10px;

@@ -112,6 +112,10 @@ i.berrypress-icon-filter_alt::before {
   content: "\ef4f";
 }
 
+i.berrypress-icon-access_time::before {
+  content: "\e192";
+}
+
 i.berrypress-icon-keyboard_arrow_left::before {
   content: "\e314";
 }
