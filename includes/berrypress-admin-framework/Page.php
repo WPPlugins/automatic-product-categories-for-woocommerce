@@ -14,21 +14,7 @@ abstract class Page {
 	function header() {
 
     $logo = plugin_dir_url(dirname(__DIR__)) . 'assets/img/logo.svg';
-	$nav = apply_filters('berrypress_admin_page_nav', [
-		[
-			'link' => static::getUrl(),
-			'icon' => 'berrypress-icon-filter_alt',
-			'title' => __('Rules', 'automatic-product-categories-for-woocommerce'),
-			'active' => true
-		],
-        [
-			'link' => '#',
-			'icon' => 'berrypress-icon-settings',
-			'title' => __('Settings', 'automatic-product-categories-for-woocommerce'),
-			'active' => false,
-            'link_id' => "berrypress-show-settings-link"
-		]
-	]);
+	$nav = apply_filters('berrypress_admin_page_nav', array(), $this);
 ?>
     <div class="berrypress-settings-container">
 
@@ -38,7 +24,7 @@ abstract class Page {
                 <img src="<?php
                 // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage
                 echo esc_url($logo);
-                ?>" alt="Automatic Product Categories Logo">
+                ?>" alt="<?php esc_attr_e( 'Automatic Product Categories Logo', 'automatic-product-categories-for-woocommerce' ); ?>">
                 <span class="berrypress-logo"><?php esc_html_e( 'Automatic Product Categories', 'automatic-product-categories-for-woocommerce' ); ?></span>
             </a>
         </header>
@@ -66,9 +52,9 @@ abstract class Page {
                 <ul class="berrypress-menu">
                     <li><h3><?php esc_html_e( 'External Links', 'automatic-product-categories-for-woocommerce' ); ?></h3></li>
 
-                    <li><a href="https://berrypress.co/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
+                    <li><a href="https://berrypress.com/" target="_blank"><i class="berrypress-icon-home"></i>BerryPress Website</a></li>
                     <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/reviews/" target="_blank"><i class="berrypress-icon-star"></i><?php esc_html_e( 'Leave a Review', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
-                    <li><a href="https://berrypress.co/docs/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-library_books"></i><?php esc_html_e( 'Documentation', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
+                    <li><a href="https://berrypress.com/docs/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-library_books"></i><?php esc_html_e( 'Documentation', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
                     <li><a href="https://wordpress.org/support/plugin/automatic-product-categories-for-woocommerce/" target="_blank"><i class="berrypress-icon-help"></i><?php esc_html_e( 'Support', 'automatic-product-categories-for-woocommerce' ); ?></a></li>
                 </ul>
 
@@ -76,8 +62,8 @@ abstract class Page {
                     <div>
                         <i class="berrypress-icon-filled berrypress-icon-lock"></i>
                         <h4><?php esc_html_e( 'Unlock More Features!', 'automatic-product-categories-for-woocommerce' ); ?></h4>
-                        <ul><li><?php esc_html_e( 'Get ready for premium enhancements coming soon.', 'automatic-product-categories-for-woocommerce' ); ?></li></ul>
-                        <a href="https://mailchi.mp/4294835030ba/be-the-first-to-know-when-automatic-product-categories-pro-launches" target="_blank" class="berrypress-btn berrypress-btn-primary"><?php esc_html_e( 'Stay Tuned for Pro', 'automatic-product-categories-for-woocommerce' ); ?></a>
+                        <ul><li><?php esc_html_e( 'Upgrade to Pro today and take full advantage of all premium features.', 'automatic-product-categories-for-woocommerce' ); ?></li></ul>
+                        <a href="https://berrypress.com/product/woocommerce/automatic-product-categories/" target="_blank" class="berrypress-btn berrypress-btn-primary"><?php esc_html_e( 'Upgrade to Pro', 'automatic-product-categories-for-woocommerce' ); ?></a>
                     </div>
                 </div>
             </aside>

@@ -1,9 +1,8 @@
 /*!
- * Berrypress SCSS Framework
+ * BerryPress SCSS Framework
  * Copyright (c) 2025 BerryPress
- * Licensed under the GNU GPL v3.0
- * https://www.gnu.org/licenses/gpl-3.0.en.html
- * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ * Source code: https://github.com/BerryPress/scss-framework
+ * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
 .berrypress-page .tablenav-pages {
   margin-right: 20px;
@@ -73,11 +72,11 @@
   border: 1px solid transparent;
 }
 .berrypress-page .tablenav-pages .pagination-links .button:hover {
-  background-color: #f5f6fa;
+  background-color: #F3F5F9;
 }
 .berrypress-page .tablenav-pages .pagination-links .button:focus {
   outline: none;
-  color: #1658f8;
+  color: #0070F0;
   box-shadow: unset;
   border: 1px solid #d7dbec;
 }
@@ -175,7 +174,7 @@
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > * {
   margin-right: 4px;
   margin-bottom: 4px;
-  vertical-align: middle;
+  vertical-align: top;
 }
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > .select2,
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .select2 {
@@ -357,13 +356,13 @@
   border: 1px solid #d7dbec;
   text-align: center;
   transition: background 0.3s ease, opacity 0.3s ease;
-  background-color: #1658f8;
+  background-color: #0070F0;
   color: #fff;
-  border-color: #1658f8;
+  border-color: #0070F0;
   white-space: nowrap;
 }
 #screen-options-apply.button-primary:hover {
-  background-color: rgb(7.42875, 77.47125, 247.27125);
+  background-color: rgb(0, 104.86, 224.7);
 }
 #screen-options-apply.button-primary i {
   font-size: 18px;

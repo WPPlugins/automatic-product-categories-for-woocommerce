@@ -3,6 +3,8 @@ This file is part of Automatic Product Categories for WooCommerce. For copyright
 */
 
 jQuery(document).ready(function($) {
+	let toRemoveIds = [];
+
 	$('form:has(.php-apc-rules)').on('submit', function(ev) {
 		var $form = $(this);
 		var $newForm = $('<form>').attr('method', 'post');
@@ -21,6 +23,12 @@ jQuery(document).ready(function($) {
 			);
 		}
 
+		if (toRemoveIds.length > 0) {
+			$newForm.append(
+				$('<input>').attr({type: 'hidden', name: 'php_apc_to_remove_ids'}).val(toRemoveIds.join(',') )
+			);
+		}
+
 		$('.php-apc-unsaved-changes').hide();
 		$newForm.appendTo(document.body).submit().remove();
 
@@ -29,6 +37,13 @@ jQuery(document).ready(function($) {
 	
 	$('.php-apc-remove-rules').on('click', function() {
 		var $toRemove = $('.php-apc-rules tbody > tr:has(.check-column :checked)');
+		toRemoveIds = toRemoveIds.concat(
+			$toRemove.next().find('.php_apc_rule_conditions_id')
+			.map(function() {
+				return $( this ).val();
+			})
+			.get()
+		);
 		$toRemove.next().remove();
 		$toRemove.next().remove();
 		$toRemove.remove();
@@ -66,7 +81,7 @@ jQuery(document).ready(function($) {
 			$(this).attr('for', newId);
 			$newRow.find('#' + oldId).attr('id', newId);
 		});
-		$newRow.appendTo('.php-apc-rules');
+		$newRow.prependTo('.php-apc-rules');
 		initRow($newRow);
 	});
 	
@@ -103,6 +118,13 @@ jQuery(document).ready(function($) {
 		})
 		.on('click', '.php-apc-remove-rule', function() {
 			var $row = $(this).closest('tr');
+			toRemoveIds = toRemoveIds.concat(
+				$row.next().find('.php_apc_rule_conditions_id')
+					.map(function() {
+						return $( this ).val();
+					})
+					.get()
+			);
 			$row.next().remove();
 			$row.next().remove();
 			$row.remove();

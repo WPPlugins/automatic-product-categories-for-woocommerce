@@ -22,12 +22,12 @@ class Rule {
 	private $conditions = [];
 	private $actions = [];
 	private $actionsFalse = [];
-	private $id = 0;
+	private $id;
+	private $created_at;
 	
 	private static $lastId = 0;
 	
 	function __construct() {
-		$this->id = ++self::$lastId;
 		$this->name = __('New Rule', 'automatic-product-categories-for-woocommerce');
 	}
 	
@@ -76,6 +76,7 @@ class Rule {
 	
 	function toArray() {
 		return [
+			'id' => $this->id,
 			'name' => $this->name,
 			'enable' => (int) $this->isEnabled,
 			'enable_new' => (int) $this->isEnabledForNew,
@@ -88,8 +89,9 @@ class Rule {
 			'conditions_enable' => (int) $this->conditionsEnable,
 			'conditions_any' => (int) $this->conditionsAny,
 			'actions' => $this->actions,
-			'actions_false' => $this->actionsFalse
-		];
+			'actions_false' => $this->actionsFalse,
+			'created_at' => $this->created_at ?? null
+	];
 	}
 	
 	static function fromArray($arr) {
@@ -102,8 +104,17 @@ class Rule {
 	}
 	
 	public function populateFromArray($arr) {
+
+		if (isset($arr['id'])) {
+			$this->setId( $arr['id'] );
+		}
+
 		if (isset($arr['name'])) {
 			$this->setName( $arr['name'] );
+		}
+
+		if (isset($arr['created_at'])) {
+			$this->created_at = $arr['created_at'];
 		}
 		
 		$this->setIsEnabled(null, (bool) ( $arr['enable'] ?? (!empty($arr['enable_new']) || !empty($arr['enable_existing']) || !empty($arr['enable_daily'])) ));

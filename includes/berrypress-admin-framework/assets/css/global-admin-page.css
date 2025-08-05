@@ -1,9 +1,8 @@
 /*!
- * Berrypress SCSS Framework
+ * BerryPress SCSS Framework
  * Copyright (c) 2025 BerryPress
- * Licensed under the GNU GPL v3.0
- * https://www.gnu.org/licenses/gpl-3.0.en.html
- * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ * Source code: https://github.com/BerryPress/scss-framework
+ * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
 @keyframes berrypress-spin {
   0% {
@@ -109,14 +108,14 @@
 }
 .berrypress-page input[type=submit].berrypress-btn-primary,
 .berrypress-page .berrypress-btn-primary {
-  background-color: #1658f8;
+  background-color: #0070F0;
   color: #fff;
-  border-color: #1658f8;
+  border-color: #0070F0;
   white-space: nowrap;
 }
 .berrypress-page input[type=submit].berrypress-btn-primary:hover,
 .berrypress-page .berrypress-btn-primary:hover {
-  background-color: rgb(7.42875, 77.47125, 247.27125);
+  background-color: rgb(0, 104.86, 224.7);
 }
 .berrypress-page input[type=submit].berrypress-btn-primary i,
 .berrypress-page .berrypress-btn-primary i {
@@ -128,13 +127,13 @@
 }
 .berrypress-page input[type=submit].berrypress-btn-secondary,
 .berrypress-page .berrypress-btn-secondary {
-  background-color: #f5f6fa;
+  background-color: #F3F5F9;
   color: #131523;
   white-space: nowrap;
 }
 .berrypress-page input[type=submit].berrypress-btn-secondary:hover,
 .berrypress-page .berrypress-btn-secondary:hover {
-  background-color: rgb(236.5, 238.35, 245.75);
+  background-color: rgb(234.5, 237.9166666667, 244.75);
 }
 .berrypress-page input[type=submit].berrypress-btn-secondary i,
 .berrypress-page .berrypress-btn-secondary i {
@@ -148,7 +147,7 @@
   display: inline-block;
 }
 .berrypress-page .berrypress-btn.berrypress-btn-icon {
-  background-color: #f5f6fa;
+  background-color: #F3F5F9;
 }
 .berrypress-page .berrypress-btn.berrypress-btn-icon:hover {
   color: #131523;
@@ -164,7 +163,7 @@
   box-sizing: border-box;
 }
 .berrypress-page .berrypress-btn-icon:hover {
-  color: #1658f8;
+  color: #0070F0;
 }
 .berrypress-page .berrypress-btn-icon i {
   font-size: 18px;
@@ -254,6 +253,7 @@
 }
 
 .berrypress-page select,
+.berrypress-page input[type=search],
 .berrypress-page input[type=email],
 .berrypress-page input[type=number],
 .berrypress-page input[type=text] {
@@ -265,6 +265,7 @@
   font-size: 14px;
 }
 .berrypress-page select:focus,
+.berrypress-page input[type=search]:focus,
 .berrypress-page input[type=email]:focus,
 .berrypress-page input[type=number]:focus,
 .berrypress-page input[type=text]:focus {
@@ -279,6 +280,9 @@
 }
 .berrypress-page select {
   padding-right: 30px;
+}
+.berrypress-page input[type=search]::placeholder {
+  color: #5A607F;
 }
 
 .berrypress-page input[type=checkbox] {
@@ -297,8 +301,8 @@
   margin: 0;
 }
 .berrypress-page input[type=checkbox]:checked {
-  background-color: #1658f8;
-  border-color: #1658f8;
+  background-color: #0070F0;
+  border-color: #0070F0;
 }
 .berrypress-page input[type=checkbox]:checked::before {
   content: "\e5ca";
@@ -352,8 +356,8 @@
   display: none;
 }
 .berrypress-page .berrypress-switch input[type=checkbox]:checked {
-  background-color: #1658f8;
-  border: 1px solid #1658f8;
+  background-color: #0070F0;
+  border: 1px solid #0070F0;
 }
 .berrypress-page .berrypress-switch input[type=checkbox]:checked::after {
   left: 15px;
@@ -396,12 +400,12 @@
   transition: all 250ms ease;
 }
 .berrypress-page input[type=radio]:checked + label::before {
-  background-color: #1658f8;
+  background-color: #0070F0;
   box-shadow: inset 0 0 0 4px #FEFEFE;
 }
 .berrypress-page input[type=radio]:focus + label::before {
   outline: none;
-  border-color: #1658f8;
+  border-color: #0070F0;
 }
 .berrypress-page input[type=radio]:checked:disabled + label::before {
   box-shadow: inset 0 0 0 4px #e6e9f4;
@@ -413,20 +417,6 @@
   background-color: #e6e9f4;
   border-color: #a1a7c4;
   opacity: 0.4;
-}
-
-.berrypress-page .berrypress-file-upload {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-family: inherit;
-}
-.berrypress-page .berrypress-file-upload input[type=file] {
-  display: none;
-}
-.berrypress-page .berrypress-file-upload .berrypress-file-name {
-  font-size: 14px;
-  color: #131523;
 }
 
 /*!
@@ -549,7 +539,7 @@
   cursor: default;
 }
 .berrypress-page .select2-results__options .select2-results__option--highlighted[data-selected] {
-  background-color: #1658f8;
+  background-color: #0070F0;
   color: white;
 }
 .berrypress-page .select2-results__options .select2-results__option[role=group] {
@@ -565,7 +555,7 @@
 }
 .berrypress-page .select2-results__options[aria-disabled=true] {
   color: #7e84a3;
-  background-color: #f5f6fa;
+  background-color: #F3F5F9;
 }
 .berrypress-page .select2-search--dropdown {
   display: block;
@@ -656,9 +646,19 @@
   background: #fff;
 }
 .berrypress-page table.berrypress-table thead {
-  background-color: #f5f6fa;
+  background-color: #F3F5F9;
 }
 .berrypress-page table.berrypress-table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #e6e9f4;
+}
+.berrypress-page table.berrypress-table tfoot {
+  background-color: #F3F5F9;
+}
+.berrypress-page table.berrypress-table tfoot th {
   font-size: 13px;
   font-weight: 500;
   padding: 8px;
@@ -794,12 +794,12 @@
   vertical-align: middle;
 }
 .berrypress-nav a:hover, .berrypress-nav a:hover i {
-  color: #1658f8;
+  color: #0070F0;
 }
 .berrypress-nav a.active::after {
   height: 2px;
   width: 100%;
-  background-color: #1658f8;
+  background-color: #0070F0;
   content: "";
   border-radius: 8px;
   position: absolute;
@@ -828,7 +828,7 @@
   margin-right: 8px;
 }
 .berrypress-header-right a:hover, .berrypress-header-right a:hover i {
-  color: #1658f8;
+  color: #0070F0;
 }
 
 #berrypress-toggle-menu-mobile {
@@ -915,7 +915,7 @@
   vertical-align: middle;
 }
 .berrypress-sidebar .berrypress-menu a:hover {
-  color: #1658f8;
+  color: #0070F0;
 }
 .berrypress-sidebar .berrypress-menu .active a {
   color: #131523;
@@ -924,7 +924,7 @@
 .berrypress-sidebar .berrypress-menu .active a::after {
   width: 2px;
   height: 14px;
-  background-color: #1658f8;
+  background-color: #0070F0;
   content: "";
   border-radius: 50%;
   position: absolute;
@@ -939,7 +939,7 @@
 }
 .berrypress-sidebar .berrypress-upgrade-box > div {
   margin-top: 20px;
-  background: #f5f6fa;
+  background: #F3F5F9;
   padding: 0 15px 35px;
   text-align: center;
   border-radius: 5px;
@@ -959,7 +959,7 @@
   border-radius: 50%;
   position: relative;
   margin-top: -24px;
-  border: 8px solid #f5f6fa;
+  border: 8px solid #F3F5F9;
 }
 
 .berrypress-sidebar.collapsed {
@@ -1067,6 +1067,10 @@
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   border: 0;
+}
+
+.berrypress-mb-2 {
+  margin-bottom: 10px;
 }
 
 .berrypress-mb-3 {
@@ -1188,7 +1192,7 @@ a.berrypress-logo img {
   border-bottom: 1px solid #e6e9f4;
   margin: -10px -20px;
   padding: 12px 20px;
-  background: #f5f6fa;
+  background: #F3F5F9;
 }
 .berrypress-card .berrypress-card-header h2 {
   margin: 0;

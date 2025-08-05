@@ -1,10 +1,10 @@
 === Automatic Product Categories for WooCommerce ===
 Contributors: berrypress
 Tags: woocommerce, manage categories, tags, automation, product management
-Requires at least: 6.0
+Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.1.8
+Stable tag: 1.2.0
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -41,11 +41,13 @@ Automatic Product Categories **PRO** is here!
 🔥 Supports custom taxonomies in conditions (e.g. brands, attributes) – fully compatible with popular third-party plugins
 🔥 Import/export rules
 🔥 Organize rules with groups
+🔥 Clone rules with one click
+🔥 Rule search
+🔥 Rule filtering
+🔥 Rule logs
 🔥 Priority support from the BerryPress team
 
 **Planned Features:**
-🔥 Rule search
-🔥 Rule filtering
 🔥 Advanced rule logs
 🔥 Schedule rule execution on specific dates
 
@@ -55,7 +57,7 @@ Automatic Product Categories **PRO** is here!
 ---
 
 == 📚 Documentation ==
-**[Full setup instructions](https://berrypress.co/docs/automatic-product-categories-for-woocommerce/)**
+**[Full setup instructions](https://berrypress.com/docs/automatic-product-categories-for-woocommerce/)**
 
 ---
 
@@ -98,6 +100,12 @@ Support for custom fields and advanced logic is available in the Pro version.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/7569d451-f0f4-4d20-8cb4-c3b1e9784cbe )
 
 == Changelog ==
+
+=== 1.2.0 ===
+- Store rules in a separate table
+- Add columns sorting
+- Mixed styling changes
+- Add created date column
 
 === 1.1.8 ===
 - Fix new actions not saving

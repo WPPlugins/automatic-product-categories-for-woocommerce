@@ -7,10 +7,6 @@ defined('ABSPATH') || exit;
 
 /**
  * List Table API: WP_Links_List_Table class
- *
- * @package WordPress
- * @subpackage Administration
- * @since 3.1.0
  */
 
 class RulesListTable extends \WP_List_Table {
@@ -28,20 +24,49 @@ class RulesListTable extends \WP_List_Table {
 		return array( 'widefat', 'table-view-list', 'striped', 'php-apc-rules', 'berrypress-table' );
 	}
 
+	public function get_rule_data() {
+		$per_page = (int) get_user_meta(get_current_user_id(), 'berrypress_page_automatic_product_categories_for_woocommerce_per_page', true);
+		if (!$per_page) {
+			$per_page = 20;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only operation for generating this page; int cast
+		$page = (int) ($_GET['paged'] ?? 1);
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
+		$orderby = isset($_GET['orderby']) && in_array($_GET['orderby'], ['id', 'name', 'status']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : 'id';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
+		$order = sanitize_text_field(wp_unslash($_GET['order'] ?? 'desc')) == 'asc' ? 'ASC' : 'DESC';
+
+		if ($page <= 0) {
+			$page = 1;
+		}
+		
+		$rules = AutomaticProductCategories::instance()->rulesTable()->read_all( $per_page, $page, $orderby, $order );
+		
+		return $rules;
+	}
+	
 	public function prepare_items() {
 		$per_page = (int) get_user_meta(get_current_user_id(), 'berrypress_page_automatic_product_categories_for_woocommerce_per_page', true);
 		if (!$per_page) {
 			$per_page = 20;
 		}
-		$this->items = AutomaticProductCategories::instance()->getSavedRules();
+		
+		require_once(__DIR__.'/Rule.class.php');
+		$ruleClass = AutomaticProductCategories::instance()->ruleClass();
+		
+		$rules = $this->get_rule_data();
+		$this->items = array_map(function($rule) use ($ruleClass) {
+			try {
+				return $ruleClass::fromArray($rule);
+			} catch (\Exception $ex) { }
+		}, $rules['data'] );
+
 		$this->set_pagination_args(
 			array(
-				'total_items' => count($this->items),
+				'total_items' => $rules['total'],
 				'per_page'    => $per_page,
 			)
 		);
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.NonceVerification.Recommended -- sanitized via int cast; only numbers are supported so slashing is not an issue; non-persistent so no csrf risk
-		$this->items = array_slice($this->items, (((int) ($_GET['paged'] ?? 1)) - 1) * $per_page, $per_page);
 	}
 
 
@@ -81,6 +106,8 @@ class RulesListTable extends \WP_List_Table {
 		$ruleId = $rule->getId();
 		$ruleArray = $rule->toArray();
 		?>
+        <input type="hidden" class="php_apc_rule_conditions_id" id="php_apc_rule_<?php echo((int) $ruleId); ?>_id" name="php_apc[<?php echo((int) $ruleId); ?>][id]" value="<?php echo((int) $ruleId); ?>">
+
 		<div class="php-apc-rule-edit-group php-apc-rule-edit-group-status">
 			<div class="php-apc-rule-edit-settings">
 				<div class="berrypress-field berrypress-switch">
@@ -234,6 +261,13 @@ class RulesListTable extends \WP_List_Table {
 		<?php
 	}
 
+	/**
+     * Define buttons and filters in the top of the table.
+	 * @param $which
+	 *
+	 * @return void
+	 */
+
 	protected function extra_tablenav( $which ) {
 		if ($which == 'top') {
 			?>
@@ -262,6 +296,7 @@ class RulesListTable extends \WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'         => '<input type="checkbox" />',
+			'created_at' => esc_html__( 'Created Date', 'automatic-product-categories-for-woocommerce' ),
 			'name'       => esc_html__( 'Rule Name', 'automatic-product-categories-for-woocommerce' ),
 			'status'        => esc_html__( 'Status', 'automatic-product-categories-for-woocommerce' ),
 			'action' => esc_html__( 'Action', 'automatic-product-categories-for-woocommerce' )
@@ -269,7 +304,11 @@ class RulesListTable extends \WP_List_Table {
 	}
 
 	protected function get_sortable_columns() {
-		return [];
+		return array (
+			'name' => [ 'name', true],
+			'status' => [ 'enable', true],
+			'created_at' => [ 'created_at', false],
+		);
 	}
 
 	protected function get_default_primary_column_name() {
@@ -291,7 +330,6 @@ class RulesListTable extends \WP_List_Table {
 	public function column_name( $rule ) {
 		?>
         <h2><?php echo(esc_html($rule->getName())); ?></h2>
-
         <input type="text" name="php_apc[<?php echo((int) $rule->getId()); ?>][name]" class="php-apc-field-rule-name hidden" value="<?php echo(esc_attr($rule->getName())); ?>" aria-label="<?php esc_attr_e( 'Rule name', 'automatic-product-categories-for-woocommerce' ); ?>">
 		<?php
 	}
@@ -301,6 +339,18 @@ class RulesListTable extends \WP_List_Table {
 		?>
         <span class="php-apc-rule-status php-apc-rule-status-<?php echo($enabled ? 'enabled' : 'disabled'); ?>"><?php $enabled ? esc_html_e( 'Triggers enabled', 'automatic-product-categories-for-woocommerce' ) : esc_html_e( 'Triggers disabled', 'automatic-product-categories-for-woocommerce' ); ?></span>
 		<?php
+	}
+
+	public function column_created_at( $rule ) {
+		$ruleArray = $rule->toArray();
+		$created_at = isset($ruleArray['created_at']) ? $ruleArray['created_at'] : '';
+		
+		if ($created_at) {
+			$date = new \DateTime($created_at);
+			echo esc_html($date->format('Y-m-d H:i'));
+		} else {
+			echo  '';
+		}
 	}
 
 	public function column_action( $rule ) {

@@ -1,3 +1,9 @@
+/*!
+ * BerryPress SCSS Framework
+ * Copyright (c) 2025 BerryPress
+ * Source code: https://github.com/BerryPress/scss-framework
+ * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ */
 @font-face {
   font-family: "Material Symbols Rounded BerryPress";
   font-style: normal;
@@ -53,6 +59,10 @@ i.berrypress-icon-expand_more::before {
 }
 
 i.berrypress-icon-close::before {
+  content: "\e5cd";
+}
+
+i.berrypress-icon-remove::before {
   content: "\e5cd";
 }
 
@@ -116,6 +126,18 @@ i.berrypress-icon-access_time::before {
   content: "\e192";
 }
 
+i.berrypress-icon-cart::before {
+  content: "\f1cc";
+}
+
+i.berrypress-icon-bar-chart::before {
+  content: "\e26b";
+}
+
+i.berrypress-icon-add::before {
+  content: "\e145";
+}
+
 i.berrypress-icon-keyboard_arrow_left::before {
   content: "\e314";
 }
@@ -133,11 +155,10 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
 }
 
 /*!
- * Berrypress SCSS Framework
+ * BerryPress SCSS Framework
  * Copyright (c) 2025 BerryPress
- * Licensed under the GNU GPL v3.0
- * https://www.gnu.org/licenses/gpl-3.0.en.html
- * For more details see https://github.com/BerryPress/scss-framework/blob/main/LICENSE
+ * Source code: https://github.com/BerryPress/scss-framework
+ * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
 #adminmenu li#toplevel_page_berrypress div.wp-menu-image {
   background-size: 16px auto;
