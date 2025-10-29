@@ -106,12 +106,12 @@ class RulesListTable extends \WP_List_Table {
 		$ruleId = $rule->getId();
 		$ruleArray = $rule->toArray();
 		?>
-        <input type="hidden" class="php_apc_rule_conditions_id" id="php_apc_rule_<?php echo((int) $ruleId); ?>_id" name="php_apc[<?php echo((int) $ruleId); ?>][id]" value="<?php echo((int) $ruleId); ?>">
+        <input type="hidden" class="php_apc_rule_conditions_id" id="php_apc_rule_<?php echo((int) $ruleId); ?>_id" name="php_apc[r<?php echo((int) $ruleId); ?>][id]" value="<?php echo((int) $ruleId); ?>">
 
 		<div class="php-apc-rule-edit-group php-apc-rule-edit-group-status">
 			<div class="php-apc-rule-edit-settings">
 				<div class="berrypress-field berrypress-switch">
-					<input type="checkbox" class="php-apc-toggle php_apc_rule_conditions_enable" id="php_apc_rule_<?php echo((int) $ruleId); ?>_conditions_enable" name="php_apc[<?php echo((int) $ruleId); ?>][conditions_enable]" value="1" <?php checked($rule->isConditionsEnabled()); ?>>
+					<input type="checkbox" class="php-apc-toggle php_apc_rule_conditions_enable" id="php_apc_rule_<?php echo((int) $ruleId); ?>_conditions_enable" name="php_apc[r<?php echo((int) $ruleId); ?>][conditions_enable]" value="1" <?php checked($rule->isConditionsEnabled()); ?>>
 					<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_conditions_enable"><?php esc_html_e( 'Enable conditions', 'automatic-product-categories-for-woocommerce' ); ?></label>
 				</div>
 			</div>
@@ -129,7 +129,7 @@ class RulesListTable extends \WP_List_Table {
 							printf(
 							// translators: %s is "all" or "any" (in dropdown)
 								esc_html__( 'if %s of the following conditions are met', 'automatic-product-categories-for-woocommerce' ),
-								'<select name="php_apc['.((int) $ruleId).'][conditions_any]">
+								'<select name="php_apc[r'.((int) $ruleId).'][conditions_any]">
 										<option value="0"'.selected($rule->isConditionsAny(), false, false).'>'
 								.esc_html__('all', 'automatic-product-categories-for-woocommerce')
 								.'</option>
@@ -191,7 +191,7 @@ class RulesListTable extends \WP_List_Table {
 		<div class="php-apc-rule-edit-group php-apc-rule-edit-group-status">
 			<div class="php-apc-rule-edit-settings">
 				<div class="berrypress-field berrypress-switch">
-					<input type="checkbox" class="php-apc-toggle php_apc_rule_enable" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable" name="php_apc[<?php echo((int) $ruleId); ?>][enable]" value="1" <?php checked($rule->isEnabled()); ?>>
+					<input type="checkbox" class="php-apc-toggle php_apc_rule_enable" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable" name="php_apc[r<?php echo((int) $ruleId); ?>][enable]" value="1" <?php checked($rule->isEnabled()); ?>>
 					<div>
 						<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable"><?php esc_html_e( 'Enable triggers', 'automatic-product-categories-for-woocommerce' ); ?></label>
 					</div>
@@ -211,7 +211,7 @@ class RulesListTable extends \WP_List_Table {
 
 					<ul class="php-apc-toggle-list">
 						<li><div class="berrypress-field">
-								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_new" name="php_apc[<?php echo((int) $ruleId); ?>][enable_new]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_FOR_NEW_PRODUCTS)); ?>>
+								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_new" name="php_apc[r<?php echo((int) $ruleId); ?>][enable_new]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_FOR_NEW_PRODUCTS)); ?>>
 								<div>
 									<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_new"><?php esc_html_e('For new products', 'automatic-product-categories-for-woocommerce'); ?></label>
 									<p class="php-apc-setting-description berrypress-fs-12 berrypress-text-secondary">
@@ -222,7 +222,7 @@ class RulesListTable extends \WP_List_Table {
 						</li>
 						<li>
 							<div class="berrypress-field">
-								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_existing" name="php_apc[<?php echo((int) $ruleId); ?>][enable_existing]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_FOR_EXISTING_PRODUCTS)); ?>>
+								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_existing" name="php_apc[r<?php echo((int) $ruleId); ?>][enable_existing]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_FOR_EXISTING_PRODUCTS)); ?>>
 								<div>
 									<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_existing"><?php esc_html_e('For existing products (when updated)', 'automatic-product-categories-for-woocommerce'); ?></label>
 									<p class="php-apc-setting-description berrypress-fs-12 berrypress-text-secondary">
@@ -233,7 +233,7 @@ class RulesListTable extends \WP_List_Table {
 						</li>
 						<li>
 							<div class="berrypress-field">
-								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule" name="php_apc[<?php echo((int) $ruleId); ?>][enable_schedule]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_SCHEDULE)); ?>>
+								<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule" name="php_apc[r<?php echo((int) $ruleId); ?>][enable_schedule]" value="1"<?php checked($rule->isEnabled(Rule::ENABLED_SCHEDULE)); ?>>
 								<div>
 									<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule"><?php esc_html_e('Automatically for a publicly published products', 'automatic-product-categories-for-woocommerce'); ?></label>
 									<p class="php-apc-setting-description berrypress-fs-12 berrypress-text-secondary">
@@ -243,7 +243,7 @@ class RulesListTable extends \WP_List_Table {
 									<ul>
 										<li>
 											<div class="berrypress-field">
-												<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_daily" name="php_apc[<?php echo((int) $ruleId); ?>][enable_schedule_daily]" value="1"<?php checked($rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)); ?>>
+												<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_daily" name="php_apc[r<?php echo((int) $ruleId); ?>][enable_schedule_daily]" value="1"<?php checked($rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)); ?>>
 
 												<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_daily">
 													<?php esc_html_e('Schedule daily', 'automatic-product-categories-for-woocommerce'); ?>
@@ -319,7 +319,7 @@ class RulesListTable extends \WP_List_Table {
 		$ruleId = $rule->getId();
 		?>
         <label>
-            <input type="checkbox" name="php_apc[<?php echo((int) $ruleId); ?>][select]" data-rule-id="<?php echo((int) $ruleId); ?>" value="1" />
+            <input type="checkbox" name="php_apc[r<?php echo((int) $ruleId); ?>][select]" data-rule-id="<?php echo((int) $ruleId); ?>" value="1" />
             <span class="screen-reader-text"><?php esc_html_e( 'Select rule', 'automatic-product-categories-for-woocommerce' ); ?></span>
         </label>
 
@@ -330,7 +330,7 @@ class RulesListTable extends \WP_List_Table {
 	public function column_name( $rule ) {
 		?>
         <h2><?php echo(esc_html($rule->getName())); ?></h2>
-        <input type="text" name="php_apc[<?php echo((int) $rule->getId()); ?>][name]" class="php-apc-field-rule-name hidden" value="<?php echo(esc_attr($rule->getName())); ?>" aria-label="<?php esc_attr_e( 'Rule name', 'automatic-product-categories-for-woocommerce' ); ?>">
+        <input type="text" name="php_apc[r<?php echo((int) $rule->getId()); ?>][name]" class="php-apc-field-rule-name hidden" value="<?php echo(esc_attr($rule->getName())); ?>" aria-label="<?php esc_attr_e( 'Rule name', 'automatic-product-categories-for-woocommerce' ); ?>">
 		<?php
 	}
 

@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.0
+ * Version:           1.2.1
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -18,7 +18,7 @@ namespace Penthouse\AutomaticProductCategories;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.0', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.1', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -197,7 +197,7 @@ class AutomaticProductCategories {
 	}
 
 	public function addAdminBodyClass($classes) {
-		$classes .= ' berrypress-page';
+		$classes .= ' berrypress-page ';
 		return $classes;
 	}
 
@@ -277,6 +277,10 @@ class AutomaticProductCategories {
 
 		if (isset($submittedData)) {
 			foreach ($submittedData as $ruleId => $ruleData) {
+				if (!$ruleId || !is_string($ruleId) || $ruleId[0] !== 'r') {
+					continue;
+				}
+				$ruleId = (int) substr($ruleId, 1);
 				if (!$ruleId) {
 					continue;
 				}
@@ -285,7 +289,7 @@ class AutomaticProductCategories {
 				if ($rule->isEnabled(Rule::ENABLED_SCHEDULE) && $rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)) {
 					$hasDailyRule = true;
 				}
-				$rules[(int) $ruleId] = $rule;
+				$rules['r'.$ruleId] = $rule;
 				
 				if (($fromPost ?? false) && !empty($_POST['run']) && !empty($ruleData['select'])) {
 					$rulesToRun[] = $rule;
@@ -294,17 +298,26 @@ class AutomaticProductCategories {
 		}
 		
 		if ($rules) {
-			$ruleIds = array_keys($rules);
+			$ruleIds = array_map(function($ruleId) {
+						return (int) substr($ruleId, 1);
+					}, array_keys($rules));
 
             if (min($ruleIds) < 0) {
 				$maxId = max(0, max($ruleIds));
 				foreach ($rules as $ruleId => $rule) {
-					if ($ruleId < 0) {
+					$ruleIdNum = (int) substr($ruleId, 1);
+					if ($ruleIdNum < 0) {
 						unset($rules[$ruleId]);
-						$rules[$maxId - $ruleId] = $rule;
+						$rules['r'.($maxId - $ruleIdNum)] = $rule;
 					}
 				}
 			}
+			
+			$newRules = [];
+			foreach ($rules as $ruleId => $rule) {
+				$newRules[(int) substr($ruleId, 1)] = $rule;
+			}
+			$rules = $newRules;
 			
 			ksort($rules);
 	

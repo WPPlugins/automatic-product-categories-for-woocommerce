@@ -73,7 +73,7 @@ jQuery(document).ready(function($) {
 		$newRow.find('input[data-rule-id]:first').attr('data-rule-id', newRuleId);
 		$newRow.find('[name^="php_apc["]').each(function() {
 			var fieldName = $(this).attr('name');
-			$(this).attr('name', 'php_apc[' + newRuleId + ']' + fieldName.substring(fieldName.indexOf(']') + 1));
+			$(this).attr('name', 'php_apc[r' + newRuleId + ']' + fieldName.substring(fieldName.indexOf(']') + 1));
 		});
 		$newRow.find('label[for^="php_apc_rule_0_"]').each(function() {
 			var oldId = $(this).attr('for');
@@ -83,6 +83,7 @@ jQuery(document).ready(function($) {
 		});
 		$newRow.prependTo('.php-apc-rules');
 		initRow($newRow);
+		$newRow.trigger('click');
 	});
 	
 	$('#php-apc-admin-page-body-main')
@@ -203,13 +204,13 @@ jQuery(document).ready(function($) {
 		selectedConditions = selectedConditions && selectedConditions.length ? JSON.parse(selectedConditions) : [ ['title', 'exact', ''] ];
 		
 		for (var i = 0; i < selectedConditions.length; ++i) {
-			var $conditionObjectSelect = $('<select>').addClass('php-apc-condition-object-select').attr('name', 'php_apc[' + ruleId + '][conditions][condition_object][' + i + ']').append(
+			var $conditionObjectSelect = $('<select>').addClass('php-apc-condition-object-select').attr('name', 'php_apc[r' + ruleId + '][conditions][condition_object][' + i + ']').append(
 				[['product', 'Product']].map( function(conditionObject) {
 					return $('<option>').attr('value', conditionObject[0]).text(conditionObject[1]);
 				} )
 			);
 			
-			var $conditionSelect = $('<select>').addClass('php-apc-condition-select').attr('name', 'php_apc[' + ruleId + '][conditions][condition][' + i + ']').append(
+			var $conditionSelect = $('<select>').addClass('php-apc-condition-select').attr('name', 'php_apc[r' + ruleId + '][conditions][condition][' + i + ']').append(
 				Object.entries(window.php_auto_productcats.conditions).map( function(condition) {
 					return $('<option>').attr('value', condition[0]).text(condition[1].title);
 				} )
@@ -247,14 +248,14 @@ jQuery(document).ready(function($) {
 			
 			for (var i = 0; i < selectedActions.length; ++i) {
 				var $actionSelect = $('<select>').addClass('php-apc-select-action')
-										.attr('name', 'php_apc[' + ruleId + '][' + fieldsKey + '][action][' + i + ']')
+										.attr('name', 'php_apc[r' + ruleId + '][' + fieldsKey + '][action][' + i + ']')
 										.append(
 											Object.entries(window.php_auto_productcats.actions).map(function(item) {
 												return $('<option>').attr('value', item[0]).text(item[1].title);
 											})
 										);
 				
-				var $itemSelect = $('<select>').attr('name', 'php_apc[' + ruleId + '][' + fieldsKey + '][itemId][' + i + ']');
+				var $itemSelect = $('<select>').attr('name', 'php_apc[r' + ruleId + '][' + fieldsKey + '][itemId][' + i + ']');
 				
 				var $newAction = $('<li>').append(
 					$actionSelect,
