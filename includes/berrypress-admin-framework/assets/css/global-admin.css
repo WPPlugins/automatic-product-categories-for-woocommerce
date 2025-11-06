@@ -138,6 +138,18 @@ i.berrypress-icon-add::before {
   content: "\e145";
 }
 
+i.berrypress-icon-info::before {
+  content: "\e88e";
+}
+
+i.berrypress-icon-pro::before {
+  content: "\e65f";
+}
+
+i.berrypress-icon-addons::before {
+  content: "\f102";
+}
+
 i.berrypress-icon-keyboard_arrow_left::before {
   content: "\e314";
 }
@@ -165,7 +177,6 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
 }
 
 .berrypress-notice {
-  background: #ffe6e6;
   font-weight: 400;
   padding: 10px 15px;
   margin-top: 10px;
@@ -173,13 +184,54 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
   display: flex;
   align-items: center;
   gap: 8px;
+  background-color: #fff;
+  color: #131523;
+  border: 1px solid #F3F5F9;
 }
+.berrypress-notice h3 {
+  margin-top: 10px;
+}
+
+.berrypress-notice.berrypress-notice-headline {
+  padding-top: 15px;
+}
+
+.berrypress-notice-icon {
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+}
+
+.berrypress-notice-image {
+  align-self: flex-start;
+}
+
+.berrypress-page button.notice-dismiss {
+  position: absolute;
+  top: 10px;
+  right: 1px;
+  border: none;
+  margin: 0;
+  padding: 9px;
+  background: 0 0;
+  color: #787c82;
+  cursor: pointer;
+}
+
+.berrypress-notice.is-dismissible .notice-dismiss::before {
+  color: #7e84a3;
+}
+
 .berrypress-notice.berrypress-error {
   border-right: unset;
   border-top: unset;
   border-bottom: unset;
   border-left: 4px solid #d32f2f;
-  color: #131523;
+  background-color: #ffe6e6;
 }
 .berrypress-notice.berrypress-error .berrypress-notice-icon {
   background-color: #d32f2f;
@@ -197,12 +249,12 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
   text-decoration: underline;
   font-weight: 600;
 }
-.berrypress-notice .berrypress-notice-icon {
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  justify-content: center;
+
+.berrypress-notice.berrypress-notice-info {
+  border-left: 4px solid #0070F0;
+}
+.berrypress-notice.berrypress-notice-info a {
+  color: #0070F0;
+  text-decoration: underline;
+  font-weight: 600;
 }

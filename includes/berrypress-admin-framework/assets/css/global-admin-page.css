@@ -71,7 +71,7 @@
 .berrypress-page .berrypress-fw-medium {
   font-weight: 500;
 }
-.berrypress-page .berrypress-fw-regular {
+.berrypress-page .berrypress-fw-bold {
   font-weight: 600;
 }
 .berrypress-page .berrypress-text-primary {
@@ -703,24 +703,58 @@
   border-bottom: 1px solid #e6e9f4 !important;
 }
 
+.berrypress-upgrade-box > div {
+  margin-top: 20px;
+  background: #F3F5F9;
+  padding: 0 15px 35px;
+  text-align: center;
+  border-radius: 5px;
+}
+.berrypress-upgrade-box h4 {
+  font-size: 16px;
+}
+.berrypress-upgrade-box ul {
+  margin-bottom: 25px;
+}
+.berrypress-upgrade-box .berrypress-icon-lock {
+  display: inline-block;
+  font-size: 24px;
+  color: #0058FF;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 50%;
+  position: relative;
+  margin-top: -24px;
+  border: 8px solid #F3F5F9;
+}
+
+.berrypress-page a.php-apc-doc-note i {
+  color: #5A607F;
+  border: 1px solid #5A607F;
+  width: 14px;
+  height: 14px;
+  font-size: 10px;
+}
+.berrypress-page a.berrypress-doc-note i {
+  font-size: 16px;
+}
+.berrypress-page a.berrypress-doc-note,
 .berrypress-page a.php-apc-doc-note {
   position: relative;
   cursor: pointer;
   display: inline-block;
   margin-right: 8px !important;
 }
+.berrypress-page a.berrypress-doc-note i,
 .berrypress-page a.php-apc-doc-note i {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #5A607F;
-  border: 1px solid #5A607F;
   border-radius: 50%;
-  width: 14px;
-  height: 14px;
-  font-size: 10px;
   margin-left: 3px;
+  color: #5A607F;
 }
+.berrypress-page a.berrypress-doc-note::after,
 .berrypress-page a.php-apc-doc-note::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -741,6 +775,7 @@
   transition: opacity 0.3s, transform 0.3s;
   z-index: 9999;
 }
+.berrypress-page a.berrypress-doc-note:hover::after,
 .berrypress-page a.php-apc-doc-note:hover::after {
   opacity: 1;
   transform: translateX(-50%) translateY(5px);
@@ -761,12 +796,6 @@
   max-width: 100%;
 }
 @media (max-width: 1200px) {
-  .berrypress-header .berrypress-header-left {
-    justify-content: center;
-  }
-  .berrypress-header .berrypress-nav a {
-    margin-bottom: 5px;
-  }
   .berrypress-header .berrypress-header-right {
     margin-left: 0;
   }
@@ -777,8 +806,12 @@
   font-weight: 500;
   gap: 8px;
   align-items: center;
-  width: 240px;
   padding-right: 20px;
+}
+@media (min-width: 1250px) {
+  .berrypress-page .berrypress-header-left {
+    width: 240px;
+  }
 }
 
 .berrypress-nav a {
@@ -786,7 +819,7 @@
   display: inline-flex;
   align-items: center;
   position: relative;
-  padding: 4px 6px 8px 4px;
+  padding: 8px 6px 8px 4px;
   margin-right: 8px;
   justify-content: center;
 }
@@ -816,7 +849,7 @@
   gap: 5px;
   align-items: center;
   position: relative;
-  padding: 4px 6px;
+  padding: 8px 6px 8px 4px;
   margin-right: 8px;
   justify-content: center;
   margin-bottom: 5px;
@@ -937,30 +970,6 @@
   margin: auto auto 0;
   max-width: 300px;
 }
-.berrypress-sidebar .berrypress-upgrade-box > div {
-  margin-top: 20px;
-  background: #F3F5F9;
-  padding: 0 15px 35px;
-  text-align: center;
-  border-radius: 5px;
-}
-.berrypress-sidebar .berrypress-upgrade-box h4 {
-  font-size: 16px;
-}
-.berrypress-sidebar .berrypress-upgrade-box ul {
-  margin-bottom: 25px;
-}
-.berrypress-sidebar .berrypress-upgrade-box .berrypress-icon-lock {
-  display: inline-block;
-  font-size: 24px;
-  color: #0058FF;
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 50%;
-  position: relative;
-  margin-top: -24px;
-  border: 8px solid #F3F5F9;
-}
 
 .berrypress-sidebar.collapsed {
   overflow: hidden;
@@ -1035,6 +1044,10 @@
   padding: 20px;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.berrypress-content .wrap {
+  margin: 0 0.5rem;
 }
 
 .berrypress-page #wpbody-content {

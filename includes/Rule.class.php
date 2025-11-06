@@ -300,8 +300,8 @@ class Rule {
 	
 	static function getActions() {
 		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
-		$categories = get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'exclude' => [(int) get_option('default_product_cat', 0)]]);
-		$tags = get_terms(['taxonomy' => 'product_tag', 'fields' => 'id=>name', 'hide_empty' => false]);
+		$categories = array_map('html_entity_decode', get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'exclude' => [(int) get_option('default_product_cat', 0)]]));
+		$tags = array_map('html_entity_decode', get_terms(['taxonomy' => 'product_tag', 'fields' => 'id=>name', 'hide_empty' => false]));
 		return [
 			'product_cat' => [
 				'title' => __('add category', 'automatic-product-categories-for-woocommerce'),

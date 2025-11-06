@@ -97,6 +97,42 @@
   content: "\eac9";
 }
 
+.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo {
+  background-color: #131523;
+  background-image: url("../../includes/berrypress-admin-framework/assets/img/bf-promobar.png");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto;
+}
+.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 20px #131523;
+}
+.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo a {
+  margin-left: 5px;
+}
+.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo a i {
+  margin-left: 5px;
+}
+
+.berrypress-page .berrypress-top-bar {
+  text-align: center;
+  background-color: #e6e9f4;
+}
+.berrypress-page .berrypress-top-bar h2 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.berrypress-page .berrypress-top-bar a.berrypress-link {
+  font-size: 13px;
+  color: #0070F0;
+}
+.berrypress-page .berrypress-top-bar a.berrypress-link i {
+  vertical-align: middle;
+}
+
 .berrypress-page h3 {
   margin: 0;
   color: #5A607F;

@@ -308,7 +308,7 @@ class RuleCondition {
 					'test' => function($condition, $product) {
 						$allMustMatch = $condition->hasExclusiveMatchType();
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_cat', ['fields' => 'names'] ) as $categoryName ) {
-							if ( $condition->stringValueMatch($categoryName) ) {
+							if ( $condition->stringValueMatch(html_entity_decode($categoryName)) ) {
 								if (!$allMustMatch) {
 									return true;
 								}
@@ -327,7 +327,7 @@ class RuleCondition {
 					'test' => function($condition, $product) {
 						$allMustMatch = $condition->hasExclusiveMatchType();
 						foreach ( wc_get_product_terms( $product->get_id(), 'product_tag', ['fields' => 'names'] ) as $tagName ) {
-							if ( $condition->stringValueMatch($tagName) ) {
+							if ( $condition->stringValueMatch(html_entity_decode($tagName)) ) {
 								if (!$allMustMatch) {
 									return true;
 								}

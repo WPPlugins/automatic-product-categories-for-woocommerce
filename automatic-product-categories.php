@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.1
+ * Version:           1.2.2
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,10 +15,12 @@
 
 namespace Penthouse\AutomaticProductCategories;
 
+use BerryPress\Admin\Page as BerryPressPage;
+
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.1', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.2', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -39,7 +41,6 @@ class AutomaticProductCategories {
 		add_action('woocommerce_update_product', [$this, 'processExistingProduct'], 10, 2);
 		add_action('penthouse_apc_daily_rules', [$this, 'processProductsDaily']);
 		add_action('wp_ajax_php_apc_run_rule', [$this, 'runRuleAjax']);
-		add_filter('berrypress_admin_page_nav', [$this, 'filterNavItems'], 10);
 		add_action('admin_init', [$this, 'onAdminInit']);
 	}
 	public function onAdminInit() {
@@ -70,29 +71,6 @@ class AutomaticProductCategories {
 		return $this->rulesTable;
 	}
 
-	public function filterNavItems($nav) {
-
-		$nav[] = [
-				'link'   => AdminPage::getUrl(),
-				'icon'   => 'berrypress-icon-filter_alt',
-				'title'  => __('Rules', 'automatic-product-categories-for-woocommerce'),
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
-				'active' => empty($_GET['berrypress_page']) || $_GET['berrypress_page'] === 'rules'
-		];
-
-
-		$nav[] = [
-			'link'    => '#',
-			'icon'    => 'berrypress-icon-settings',
-			'title'   => __('Settings', 'automatic-product-categories-for-woocommerce'),
-			'active'  => false,
-			'link_id' => 'berrypress-show-settings-link'
-		];
-
-		return $nav;
-	}
-
-
 	public function onAdminMenu() {
 
         add_menu_page(
@@ -110,6 +88,7 @@ class AutomaticProductCategories {
 			remove_submenu_page('berrypress', 'berrypress');
 		}, 999);
 
+		$adminPageClass = apply_filters('automatic_product_categories_admin_page_class', AdminPage::class);
 
 		// Add submenu item for Automatic Product Categories
 		add_submenu_page(
@@ -118,7 +97,7 @@ class AutomaticProductCategories {
 			__('Automatic Product Categories', 'automatic-product-categories-for-woocommerce'),
 			self::ADMIN_CAPABILITY,
 			'automatic-product-categories-for-woocommerce',
-			[new AdminPage(), 'render'],
+			[new $adminPageClass(), 'render'],
 			1
 		);
 
@@ -182,13 +161,6 @@ class AutomaticProductCategories {
 				$this->processSubmittedRules();
 			}
 
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce check is the first thing in cloneRule()
-			if (!empty($_POST['php_apc_clone_rule'])) {
-				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce check is the first thing in cloneRule()
-                $rule_id = !empty(intval($_POST['php_apc_clone_rule'])) ? intval($_POST['php_apc_clone_rule']) : 0;
-				$this->cloneRule($rule_id);
-			}
-
 			require_once(__DIR__.'/includes/RulesListTable.class.php');
 			$listTableClass = apply_filters('automatic_product_categories_list_table_class', RulesListTable::class);
 			$this->rulesListTable = new $listTableClass(['screen' => get_current_screen()]);
@@ -221,34 +193,7 @@ class AutomaticProductCategories {
 
 		return $rules;
 	}
-
-	/**
-     * Create copy of rule with name "Copy {original name}"
-     * If the rule does not exist, nothing happens.
-     *
-	 * @param $ruleId
-	 *
-	 * @return void
-	 */
-    public function cloneRule($ruleId) {
-	    check_admin_referer('bulk-php-apc-rules');
-
-        if (empty($ruleId) || !is_numeric($ruleId)) {
-            return;
-        }
-        $rule = $this->rulesTable()->read_by_id($ruleId);
-        if (empty($rule)) {
-            return;
-        }
-        $rule['name'] = "Copy " . $rule['name'];
-	    $rule['actions'] = json_decode( $rule['actions'], true );
-	    $rule['conditions'] = json_decode( $rule['conditions'], true );
-	    $rule['groups'] = json_decode( $rule['rule_groups'], true );
-	    $rule['actions_false'] = json_decode( $rule['actions_false'], true );
-        unset($rule['rule_groups']);
-	    $this->rulesTable()->create($rule);
-    }
-
+	
 	public function processSubmittedRules($submittedData=null) {
 		if ($submittedData === null) {
 			check_admin_referer('bulk-php-apc-rules');
@@ -492,6 +437,57 @@ require_once(__DIR__.'/includes/berrypress-admin-framework/Page.php');
 class AdminPage extends \BerryPress\Admin\Page {
 	public static function getUrl() {
 		return admin_url('admin.php?page=automatic-product-categories-for-woocommerce');
+	}
+	
+	function getNav() {
+		$nav = [
+			[
+					'link'   => AdminPage::getUrl(),
+					'icon'   => 'berrypress-icon-filter_alt',
+					'title'  => __('Rules', 'automatic-product-categories-for-woocommerce'),
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
+					'active' => empty($_GET['berrypress_page']) || $_GET['berrypress_page'] === 'rules'
+			],
+			[
+				'link'    => '#',
+				'icon'    => 'berrypress-icon-settings',
+				'title'   => __('Settings', 'automatic-product-categories-for-woocommerce'),
+				'active'  => false,
+				'link_id' => 'berrypress-show-settings-link'
+			]
+		];
+
+		return $nav;
+	}
+	
+	function getLogoUrl() {
+		return plugin_dir_url(__FILE__) . 'assets/img/logo.svg';
+	}
+	
+	function getProductUrl() {
+		return 'https://wordpress.org/plugins/automatic-product-categories-for-woocommerce/';
+	}
+	
+	function getHeaderText() {
+		return __( 'Automatic Product Categories', 'automatic-product-categories-for-woocommerce' );
+	}
+	
+	function getAboveHeaderHtml() {
+		$product_url = 'https://berrypress.com/product/woocommerce/automatic-product-categories/';
+
+        // Check for Black Friday promotion
+        $black_friday_notice = BerryPressPage::get_black_friday_notice( 'https://berrypress.com/shop/',  __('Automatic Product Categories', 'automatic-product-categories-for-woocommerce') );
+        if ( !empty( $black_friday_notice ) ) {
+            return $black_friday_notice;
+        }
+
+        // Default upgrade notice
+        return sprintf(
+            '<div class="berrypress-top-bar"><h2>%s <a class="berrypress-link" href="%s">%s<i class="berrypress-icon-filled berrypress-icon-keyboard_double_arrow_right"></i></a></h2></div>',
+            esc_html__( 'Upgrade to PRO to access rule cloning, rule filtering, quick search, import/export, dry-run previews, and more!', 'automatic-product-categories-for-woocommerce' ),
+            $product_url,
+            esc_html__( 'Upgrade', 'automatic-product-categories-for-woocommerce' )
+        );
 	}
 	
 	public function body() {

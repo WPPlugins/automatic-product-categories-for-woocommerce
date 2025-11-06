@@ -2,6 +2,37 @@
 namespace BerryPress\Admin;
 
 abstract class Page {
+
+
+	/**
+	 * Check if we're in Black Friday promotional period and return appropriate notice
+	 *
+	 * @param string $product_url URL to the product page
+	 * @param string $product_name Name of the product (optional)
+	 * @return string HTML for the promotional notice or empty string
+	 */
+	public static function get_black_friday_notice( $product_url, $product_name = 'Pro' ) {
+		$current_date = current_time('Y-m-d');
+		$black_friday_start = '2025-11-24'; // Black Friday start date
+		$black_friday_end = '2025-11-30';   // End date
+
+		if ( $current_date >= $black_friday_start && $current_date <= $black_friday_end ) {
+			return sprintf(
+				'<div class="berrypress-top-bar berrypress-top-bar-promo"><h2><span class="berrypress-fw-bold">%s</span> %s <a target="_blank" class="berrypress-btn berrypress-btn-secondary" href="%s">%s<i class="berrypress-icon-filled berrypress-icon-keyboard_double_arrow_right"></i></a></h2></div>',
+				esc_html__( 'Our Black Friday sale is live!', 'automatic-product-categories-for-woocommerce' ),
+				sprintf(
+				/* translators: %s is the product name */
+					esc_html__( 'Get %s 25%% OFF — plus discounts on all BerryPress products! ', 'automatic-product-categories-for-woocommerce' ),
+					esc_html( $product_name )
+				),
+				esc_url( $product_url ),
+				esc_html__( 'Get 25% OFF Now', 'automatic-product-categories-for-woocommerce' )
+			);
+		}
+
+
+		return '';
+	}
 	
 	function render() {
 		$this->header();
@@ -11,21 +42,32 @@ abstract class Page {
 		$this->footer();
 	}
 	
+	abstract function getNav();
+	abstract function getLogoUrl();
+	abstract function getProductUrl();
+	abstract function getHeaderText();
+	abstract function getAboveHeaderHtml();
+	
 	function header() {
 
-    $logo = plugin_dir_url(dirname(__DIR__)) . 'assets/img/logo.svg';
-	$nav = apply_filters('berrypress_admin_page_nav', array(), $this);
-?>
+	$nav = $this->getNav();
+	$logo          = $this->getLogoUrl();
+	$product_url    = $this->getProductUrl();
+	$header_text   = $this->getHeaderText();
+	$display_above_header   = $this->getAboveHeaderHtml();
+
+	?>
     <div class="berrypress-settings-container">
+		<?php echo(wp_kses_post($display_above_header)); ?>
 
         <header class="berrypress-header">
             <button id="berrypress-toggle-menu-mobile" class="berrypress-btn berrypress-btn-icon" aria-label="Toggle Sidebar"><i class="berrypress-icon-menu" aria-hidden="true"></i></button>
-            <a href="https://wordpress.org/plugins/automatic-product-categories-for-woocommerce/" target="_blank" class="berrypress-header-left">
+            <a href="<?php echo esc_url( $product_url ); ?>" target="_blank" class="berrypress-header-left">
                 <img src="<?php
                 // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage
                 echo esc_url($logo);
-                ?>" alt="<?php esc_attr_e( 'Automatic Product Categories Logo', 'automatic-product-categories-for-woocommerce' ); ?>">
-                <span class="berrypress-logo"><?php esc_html_e( 'Automatic Product Categories', 'automatic-product-categories-for-woocommerce' ); ?></span>
+                ?>" alt="<?php esc_attr_e("Logo", "live-carts-for-woocommerce"); ?>">
+                <span class="berrypress-logo"><?php echo esc_html( $header_text ); ?></span>
             </a>
         </header>
 

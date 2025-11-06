@@ -58,8 +58,8 @@ jQuery(document).ready(function($) {
 	
 	$('.php-apc-add-rule').on('click', function() {
 		$('.php-apc-rules tbody > tr.no-items:first').hide();
-		var $newRow = $('.php-apc-rules tbody > tr:not(.no-items):first');
-		$newRow = $newRow.add($newRow.next()).add($newRow.next().next());
+		var $templateRow = $('.php-apc-rules tbody > .php-apc-template').last().next();
+		var $newRow = $templateRow.add($templateRow.prev()).add($templateRow.prev().prev());
 		$newRow = $newRow.clone().removeClass('php-apc-template');
 		
 		$newRow.eq(0).find(':checkbox').prop('checked', false);
@@ -81,7 +81,7 @@ jQuery(document).ready(function($) {
 			$(this).attr('for', newId);
 			$newRow.find('#' + oldId).attr('id', newId);
 		});
-		$newRow.prependTo('.php-apc-rules');
+		$templateRow.after($newRow);
 		initRow($newRow);
 		$newRow.trigger('click');
 	});
