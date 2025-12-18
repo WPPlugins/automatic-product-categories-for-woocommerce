@@ -3,7 +3,6 @@ namespace BerryPress\Admin;
 
 abstract class Page {
 
-
 	/**
 	 * Check if we're in Black Friday promotional period and return appropriate notice
 	 *

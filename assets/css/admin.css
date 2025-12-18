@@ -4,6 +4,47 @@
  * Source code: https://github.com/BerryPress/scss-framework
  * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
+.berrypress-page a.berrypress-doc-note i {
+  font-size: 16px;
+}
+.berrypress-page a.berrypress-doc-note {
+  position: relative;
+  cursor: pointer;
+  display: inline-block;
+  margin-right: 8px !important;
+}
+.berrypress-page a.berrypress-doc-note i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 3px;
+  color: #5A607F;
+}
+.berrypress-page a.berrypress-doc-note::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  background-color: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  text-align: left;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 4px;
+  opacity: 0;
+  white-space: normal;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 9999;
+}
+.berrypress-page a.berrypress-doc-note:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(5px);
+}
+
 .berrypress-page .tablenav-pages {
   margin-right: 20px;
   line-height: 20px;
@@ -97,26 +138,6 @@
   content: "\eac9";
 }
 
-.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo {
-  background-color: #131523;
-  background-image: url("../../includes/berrypress-admin-framework/assets/img/bf-promobar.png");
-  background-repeat: repeat-x;
-  background-position: center;
-  background-size: auto;
-}
-.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo h2 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 0 20px #131523;
-}
-.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo a {
-  margin-left: 5px;
-}
-.berrypress-page .berrypress-top-bar.berrypress-top-bar-promo a i {
-  margin-left: 5px;
-}
-
 .berrypress-page .berrypress-top-bar {
   text-align: center;
   background-color: #e6e9f4;
@@ -138,6 +159,13 @@
   color: #5A607F;
   font-size: 12px;
   font-weight: 500;
+}
+.berrypress-page table.php-apc-rules.berrypress-table {
+  overflow: auto;
+}
+.berrypress-page table.php-apc-rules.berrypress-table a.berrypress-doc-note i {
+  min-height: 30px;
+  vertical-align: middle;
 }
 .berrypress-page table.php-apc-rules.berrypress-table {
   margin-top: 15px;

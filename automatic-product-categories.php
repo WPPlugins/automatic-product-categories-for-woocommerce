@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.2
+ * Version:           1.2.3
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -15,12 +15,10 @@
 
 namespace Penthouse\AutomaticProductCategories;
 
-use BerryPress\Admin\Page as BerryPressPage;
-
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.2', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.3', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -42,10 +40,19 @@ class AutomaticProductCategories {
 		add_action('penthouse_apc_daily_rules', [$this, 'processProductsDaily']);
 		add_action('wp_ajax_php_apc_run_rule', [$this, 'runRuleAjax']);
 		add_action('admin_init', [$this, 'onAdminInit']);
+
+		// Add Settings link on Plugins screen (single site and network)
+		add_filter('plugin_action_links_'.plugin_basename(__FILE__), [$this, 'addPluginActionLinks']);
 	}
 	public function onAdminInit() {
 		$this->rulesTable()->setup_table();
 		(new APCRulesMigration())->migrate();
+	}
+
+	public function addPluginActionLinks($links) {
+		$settingsUrl = admin_url('admin.php?page=automatic-product-categories-for-woocommerce');
+		$links[] = '<a href="'.esc_url($settingsUrl).'">'.esc_html__('Settings', 'automatic-product-categories-for-woocommerce').'</a>';
+		return $links;
 	}
 	
 	public function filterSubmittedScreenOption($valueToSave, $screenOptionName, $submittedValue) {
@@ -476,7 +483,7 @@ class AdminPage extends \BerryPress\Admin\Page {
 		$product_url = 'https://berrypress.com/product/woocommerce/automatic-product-categories/';
 
         // Check for Black Friday promotion
-        $black_friday_notice = BerryPressPage::get_black_friday_notice( 'https://berrypress.com/shop/',  __('Automatic Product Categories', 'automatic-product-categories-for-woocommerce') );
+        $black_friday_notice = AdminPage::get_black_friday_notice( 'https://berrypress.com/shop/',  __('Automatic Product Categories', 'automatic-product-categories-for-woocommerce') );
         if ( !empty( $black_friday_notice ) ) {
             return $black_friday_notice;
         }

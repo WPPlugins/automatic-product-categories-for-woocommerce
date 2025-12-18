@@ -4,7 +4,7 @@ Tags: woocommerce, manage categories, tags, automation, product management
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,6 +100,9 @@ Support for custom fields and advanced logic is available in the Pro version.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/7569d451-f0f4-4d20-8cb4-c3b1e9784cbe )
 
 == Changelog ==
+
+=== 1.2.3 ===
+- Don’t exclude the default category from the category list in rules
 
 === 1.2.2 ===
 Fix: Resolved an issue where product rules failed to match tags and categories containing special characters (e.g. &)

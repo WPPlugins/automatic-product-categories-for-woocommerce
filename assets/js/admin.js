@@ -482,7 +482,7 @@ jQuery(document).ready(function($) {
 							target: '_blank',
 							'data-tooltip': condition.note
 						})
-						.addClass('php-apc-doc-note')
+						.addClass('berrypress-doc-note')
 						.append(
 							$('<span>')
 								.addClass('berrypress-visually-hidden')
@@ -490,7 +490,7 @@ jQuery(document).ready(function($) {
 						)
 						.append(
 							$('<i>')
-								.addClass('berrypress-icon-question_mark')
+								.addClass('berrypress-icon-info')
 						)
 				);
 			}
