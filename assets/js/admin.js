@@ -92,30 +92,85 @@ jQuery(document).ready(function($) {
 			
 			function onFail() {
 				alert( wp.i18n.__('Something went wrong while running a rule.', 'automatic-product-categories-for-woocommerce') );
+				removeProgressBar();
+				$button.removeClass('berrypress-btn-loading');
 			}
 
-			var request = wp.hooks.applyFilters('php-apc-run-rules', ($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule');
+			var baseRequest = wp.hooks.applyFilters('php-apc-run-rules', ($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule');
 			
-			$.post(
-				ajaxurl,
-				request,
-				function(response) {
-					wp.hooks.doAction('php-apc-ran-rules', response, request);
-					if (response.success) {
-						$button.addClass('berrypress-btn-success');
-						setTimeout(function() {
-							$button.removeClass('berrypress-btn-success');
-						}, 3000);
-					} else {
-						onFail();
-					}
-				},
-				'json'
-			)
-			.fail(onFail)
-			.always(function() {
-				$button.removeClass('berrypress-btn-loading');
-			});
+			// Create and display progress bar
+			var $progressContainer = $('<div>')
+				.addClass('php-apc-progress-container');
+			
+			var $progressLabel = $('<div>')
+				.addClass('php-apc-progress-label')
+				.text(wp.i18n.__('Processing products...', 'automatic-product-categories-for-woocommerce'));
+			
+			var $progressBarWrapper = $('<div>')
+				.addClass('php-apc-progress-wrapper');
+			
+			var $progressBar = $('<progress>')
+				.addClass('php-apc-progress-bar');
+			
+			var $progressText = $('<div>')
+				.addClass('php-apc-progress-text')
+				.text('0 / 0');
+			
+			$progressBarWrapper.append($progressBar);
+			$progressContainer.append($progressLabel, $progressBarWrapper, $progressText);
+			$('body').append($progressContainer);
+			
+			function removeProgressBar() {
+				$progressContainer.remove();
+			}
+			
+			function updateProgressBar(processed, total) {
+				// Ensure values are integers to prevent injection
+				processed = parseInt(processed) || 0;
+				total = parseInt(total) || 0;
+				
+				$progressBar.val(total > 0 ? Math.min((processed / total), 1) : 0);
+				$progressText.text(processed + ' / ' + total);
+			}
+			
+			function processBatch(offset, productsTotal, lastResponse) {
+				var requestData = wp.hooks.applyFilters('php-apc-run-rules-batch-request', baseRequest + '&offset=' + offset, offset, productsTotal, lastResponse);
+				
+				$.post(
+					ajaxurl,
+					requestData,
+					function(response) {
+						wp.hooks.doAction('php-apc-ran-rules', response, requestData);
+						
+						if (response.success && response.data) {
+							var processed = response.data.productsProcessed || 0;
+							var total = response.data.productsTotal || 0;
+							
+							updateProgressBar(processed, total);
+							
+							// Check if there are more products to process
+							if (processed < total) {
+								processBatch(processed, total, response);
+							} else {
+								$button.removeClass('berrypress-btn-loading').addClass('berrypress-btn-success');
+								setTimeout(function() {
+									$button.removeClass('berrypress-btn-success');
+									removeProgressBar();
+								}, 2000);
+							}
+						} else {
+							onFail();
+						}
+					},
+					'json'
+				)
+				.fail(function() {
+					onFail();
+					$button.removeClass('berrypress-btn-loading');
+				});
+			}
+			
+			processBatch(0, 0, null);
 		})
 		.on('click', '.php-apc-remove-rule', function() {
 			var $row = $(this).closest('tr');

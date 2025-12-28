@@ -1,4 +1,7 @@
 /*!
+This file is part of Automatic Product Categories for WooCommerce. For copyright and licensing information, please see ../../license/license.txt
+*/
+/*!
  * BerryPress SCSS Framework
  * Copyright (c) 2025 BerryPress
  * Source code: https://github.com/BerryPress/scss-framework
@@ -152,6 +155,51 @@
 }
 .berrypress-page .berrypress-top-bar a.berrypress-link i {
   vertical-align: middle;
+}
+
+.php-apc-progress-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 20px;
+  border: 1px solid #F3F5F9;
+  border-radius: 4px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+  z-index: 999999;
+  width: 90%;
+  max-width: 300px;
+}
+.php-apc-progress-container .php-apc-progress-label {
+  font-weight: 500;
+}
+.php-apc-progress-container progress {
+  width: 100%;
+  height: 10px;
+  background-color: #F3F5F9;
+  border: 1px solid #e6e9f4;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+.php-apc-progress-container progress::-webkit-progress-bar {
+  background-color: #F3F5F9;
+  border-radius: 10px;
+}
+.php-apc-progress-container progress::-webkit-progress-value {
+  background-color: #0070F0;
+  border-radius: 10px;
+  transition: width 0.3s ease-in-out;
+}
+.php-apc-progress-container progress::-moz-progress-bar {
+  background-color: #0070F0;
+  border-radius: 10px;
+  transition: width 0.3s ease-in-out;
+}
+.php-apc-progress-container progress {
+  color: #0070F0;
 }
 
 .berrypress-page h3 {

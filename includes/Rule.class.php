@@ -46,18 +46,22 @@ class Rule {
 	}
 	
 	function applyTo($product) {
+		$productId = $product->get_id();
 		foreach ( ($this->isSatisfiedBy($product) ? $this->actions : $this->actionsFalse) as $action ) {
 			if (substr($action['action'], -7) == '_remove') {
 				$taxonomy = substr($action['action'], 0, -7);
 				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, true);
 				if ($itemId) {
-					wp_remove_object_terms($product->get_id(), $itemId, $taxonomy);
+					wp_remove_object_terms($productId, $itemId, $taxonomy);
+					// Clear term cache immediately after modification
+					clean_object_term_cache($productId, $taxonomy);
 					if ($taxonomy == 'product_cat') {
-						$assignedCategories = wp_get_object_terms($product->get_id(), 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
+						$assignedCategories = wp_get_object_terms($productId, 'product_cat', ['orderby' => 'none', 'fields' => 'ids']);
 						if (is_array($assignedCategories) && empty($assignedCategories)) {
 							$defaultCategory = (int) get_option('default_product_cat', 0);
 							if ($defaultCategory) {
-								wp_set_object_terms($product->get_id(), $defaultCategory, 'product_cat', true);
+								wp_set_object_terms($productId, $defaultCategory, 'product_cat', true);
+								clean_object_term_cache($productId, 'product_cat');
 							}
 						}
 					}
@@ -65,9 +69,12 @@ class Rule {
 			} else {
 				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $action['action'], $product, false);
 				if ($itemId) {
-					wp_set_object_terms($product->get_id(), $itemId, $action['action'], true);
+					wp_set_object_terms($productId, $itemId, $action['action'], true);
+					// Clear term cache immediately after modification
+					clean_object_term_cache($productId, $action['action']);
 					if ($action['action'] == 'product_cat') {
-						wp_remove_object_terms($product->get_id(), (int) get_option('default_product_cat', 0), 'product_cat');
+						wp_remove_object_terms($productId, (int) get_option('default_product_cat', 0), 'product_cat');
+						clean_object_term_cache($productId, 'product_cat');
 					}
 				}
 			}

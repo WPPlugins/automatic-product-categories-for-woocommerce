@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.3
+ * Version:           1.2.4
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -11,14 +11,18 @@
  * Requires at least: 6.2
  * Text Domain:       automatic-product-categories-for-woocommerce
  * GitHub Plugin URI: BerryPress/automatic-product-categories-for-woocommerce
+ * WC tested up to:   10.4
+ * WC requires at least: 7.0
  */
 
 namespace Penthouse\AutomaticProductCategories;
 
+defined( 'ABSPATH' ) || exit;
+
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.3', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.4', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -43,6 +47,15 @@ class AutomaticProductCategories {
 
 		// Add Settings link on Plugins screen (single site and network)
 		add_filter('plugin_action_links_'.plugin_basename(__FILE__), [$this, 'addPluginActionLinks']);
+
+
+		// Declare HPOS compatibility
+		add_action('before_woocommerce_init', function(){
+			if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+			}
+		});
+
 	}
 	public function onAdminInit() {
 		$this->rulesTable()->setup_table();
@@ -115,24 +128,76 @@ class AutomaticProductCategories {
 		if (current_user_can(self::ADMIN_CAPABILITY) ) {
 			check_ajax_referer('bulk-php-apc-rules');
 			
+			// Increase memory limit for bulk processing
+			// phpcs:ignore WordPress.PHP.IniSet.memory_limit_Blacklisted
+			@ini_set('memory_limit', '512M');
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+			@set_time_limit(300);
+			
 			if (is_array($_POST['php_apc'] ?? null)) {
 				require_once(__DIR__.'/includes/Rule.class.php');
 				require_once(__DIR__.'/includes/RuleCondition.class.php');
-							
+				
+				// Get offset from request (default to 0)
+				$offset = isset($_POST['offset']) ? absint($_POST['offset']) : 0;
+				
+				// Get total product count
+				$productsTotal = 0;
+				// Count products efficiently without loading them into memory
+				$counts = wp_count_posts('product');
+				// Sum all statuses (publish, draft, pending, private, etc.)
+				foreach ($counts as $status => $count) {
+					if ($status !== 'trash' && $status !== 'auto-draft' && $status !== 'inherit') {
+						$productsTotal += $count;
+					}
+				}
+				
+				// Validate offset doesn't exceed total
+				if ($offset > $productsTotal) {
+					wp_send_json_error(['message' => __('Invalid offset value.', 'automatic-product-categories-for-woocommerce')]);
+					return;
+				}
+				
+				// Retrieve up to 50 products starting from offset
+				$products = wc_get_products([
+					'status' => 'any',
+					'limit' => 5,
+					'offset' => $offset,
+					'orderby' => 'ID'
+				]);
+				
+				$productsProcessed = $offset + count($products);
+				
+				// Parse all rules first to avoid re-parsing in loop
+				$parsedRules = [];
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the ruleFromArray() function handles unslashing/sanitization
 				foreach ($_POST['php_apc'] as $ruleData) {
 					try {
 						if (!is_array($ruleData)) {
 							throw new \Exception();
 						}
-							
-						$this->runRules([$this->ruleFromArray($ruleData)]);
+						$parsedRules[] = $this->ruleFromArray($ruleData);
 					} catch (\Exception $ex) {
 						wp_send_json_error();
 					}
 				}
-				do_action('php_apc_ran_ajax_rules');
-				wp_send_json_success();
+				
+				if (empty($parsedRules)) {
+					wp_send_json_error();
+					return;
+				}
+				
+				// Process all rules on this batch of products
+				$this->runRules($parsedRules, $products);
+				
+				do_action('php_apc_ran_ajax_rules', $products, $productsProcessed, $productsTotal);
+				
+				$response_data = apply_filters('php_apc_ajax_response_data', [
+					'productsProcessed' => $productsProcessed,
+					'productsTotal' => $productsTotal
+				], $products, $productsProcessed, $productsTotal);
+				
+				wp_send_json_success($response_data);
 				
 			}
 		}
@@ -185,6 +250,8 @@ class AutomaticProductCategories {
 
 		$enabledModesColumns[ Rule::ENABLED_FOR_EXISTING_PRODUCTS ] = 'enable_existing';
 		$enabledModesColumns[ Rule::ENABLED_FOR_NEW_PRODUCTS ] = 'enable_new';
+		$enabledModesColumns[ Rule::ENABLED_DAILY ] = 'enable_schedule_daily';
+		$enabledModesColumns[ Rule::ENABLED_SCHEDULE ] = 'enable_schedule';
 
 		if ( ! key_exists( $enabledMode, $enabledModesColumns ) ) {
 			return [];
@@ -279,10 +346,6 @@ class AutomaticProductCategories {
 		}
 
 		if ($rules) {
-			$json = wp_json_encode(
-				['rules' => $rules]
-			);
-
             foreach ($rules as $rule) {
                 if ( absint( $rule['id'] ) > 0 ) {
 	                $this->rulesTable()->update($rule['id'], $rule );
@@ -322,26 +385,35 @@ class AutomaticProductCategories {
 		    wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
 	    }
     }
-	
-	private function runRules($rulesToRun) {
+    
+	private function runRules($rulesToRun, $products = null) {
 		wp_suspend_cache_addition(true);
-		for ($i = 0; ; $i += 100) {
-			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-			set_time_limit(300);
-			$products = wc_get_products([
-				'status' => 'any',
-				'limit' => 100,
-				'offset' => $i,
-				'orderby' => 'none'
-			]);
-			if (!$products) break;
-			array_map(
-				function($product) use ($rulesToRun) {
+		
+		if ($products !== null) {
+			// Use provided products array
+			foreach ($products as $product) {
+				$this->processProduct($product, $rulesToRun);
+			}
+		} else {
+			// Retrieve all products in batches (for cron/triggers)
+			for ($i = 0; ; $i += 100) {
+				// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+				set_time_limit(300);
+				$products = wc_get_products([
+					'status' => 'any',
+					'limit' => 100,
+					'offset' => $i,
+					'orderby' => 'ID'
+				]);
+				if (!$products) break;
+				
+				foreach ($products as $product) {
 					$this->processProduct($product, $rulesToRun);
-				},
-				$products
-			);
+				}
+				
+			}
 		}
+		
 		wp_suspend_cache_addition(false);
 	}
 	
@@ -527,3 +599,11 @@ class AdminPage extends \BerryPress\Admin\Page {
 }
 
 AutomaticProductCategories::instance();
+
+register_deactivation_hook(__FILE__, function() {
+	// Clear scheduled events
+	$nextDailyEventTime = wp_next_scheduled('penthouse_apc_daily_rules');
+	if ($nextDailyEventTime) {
+		wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
+	}
+});

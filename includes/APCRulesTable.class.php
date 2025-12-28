@@ -351,7 +351,7 @@ class APCRulesTable {
 	public function read_enabled( string $column_name, int $value ) {
 		global $wpdb;
 
-		$allowed_columns = [ 'enable_new', 'enable_existing' ];
+		$allowed_columns = [ 'enable_new', 'enable_existing', 'enable_schedule_daily', 'enable_schedule' ];
 
 		// Ensure the column name is valid.
 		if ( ! in_array( $column_name, $allowed_columns, true ) ) {

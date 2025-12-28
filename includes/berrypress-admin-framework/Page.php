@@ -1,6 +1,8 @@
 <?php
 namespace BerryPress\Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 abstract class Page {
 
 	/**
@@ -65,7 +67,7 @@ abstract class Page {
                 <img src="<?php
                 // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage
                 echo esc_url($logo);
-                ?>" alt="<?php esc_attr_e("Logo", "live-carts-for-woocommerce"); ?>">
+                ?>" alt="<?php esc_attr_e("Logo", "automatic-product-categories-for-woocommerce"); ?>">
                 <span class="berrypress-logo"><?php echo esc_html( $header_text ); ?></span>
             </a>
         </header>
