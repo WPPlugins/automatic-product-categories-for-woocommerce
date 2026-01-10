@@ -483,3 +483,17 @@ This file is part of Automatic Product Categories for WooCommerce. For copyright
   position: relative;
   left: -5px;
 }
+
+.php-apc-pro-badge {
+  background-color: #e6e9f4;
+  color: #5A607F;
+  padding: 3px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 1em;
+  vertical-align: middle;
+}
+
+.berrypress-field input:disabled + label {
+  color: #d7dbec;
+}

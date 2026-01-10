@@ -195,7 +195,26 @@ class APCRulesTable {
 			return $sanitized_data;
 		}
 
-		$formatted_data = [
+		$formatted_data = $this->getRuleDataForDb($sanitized_data);
+		
+		foreach ($this->json_columns as $column) {
+			$formatted_data[$column] = ! empty( $sanitized_data[$column] ) ? wp_json_encode( $sanitized_data[$column] ) : '';
+		}
+		
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$result = $wpdb->insert(
+			$this->table_name,
+			$formatted_data,
+			$this->getDbFormats($formatted_data)
+		);
+
+		do_action( 'apc_save_rule', $formatted_data );
+
+		return false !== $result ? $wpdb->insert_id : new WP_Error( 'db_insert_error', __( 'Failed to insert rule into the database.', 'automatic-product-categories-for-woocommerce' ) );
+	}
+	
+	protected function getRuleDataForDb($sanitized_data) {
+		return [
 			'name'        => $sanitized_data['name'],
 			'enable'      => $sanitized_data['enable'],
 			'enable_new' => $sanitized_data['enable_new'],
@@ -205,34 +224,16 @@ class APCRulesTable {
 			'conditions_enable' => $sanitized_data['conditions_enable'],
 			'conditions_any' => $sanitized_data['conditions_any']
 		];
-		
-		foreach ($this->json_columns as $column) {
-			$formatted_data[$column] = ! empty( $sanitized_data[$column] ) ? wp_json_encode( $sanitized_data[$column] ) : '';
+	}
+	
+	protected function getDbFormats($data) {
+		// Build format array dynamically based on actual fields
+		$formats = ['%s']; // name
+		$non_json_fields = count($data) - count($this->json_columns);
+		for ($i = 1; $i < $non_json_fields; $i++) {
+			$formats[] = '%d';
 		}
-			
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$result = $wpdb->insert(
-			$this->table_name,
-			$formatted_data,
-			array_merge(
-				[
-					'%s',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d'
-				],
-				array_fill(0, count($this->json_columns), '%s')
-			)
-		);
-
-		do_action( 'apc_save_rule', $formatted_data );
-
-		return false !== $result ? $wpdb->insert_id : new WP_Error( 'db_insert_error', __( 'Failed to insert rule into the database.', 'automatic-product-categories-for-woocommerce' ) );
+		return array_merge($formats, array_fill(0, count($this->json_columns), '%s'));
 	}
 
 	/**
@@ -340,6 +341,15 @@ class APCRulesTable {
 		}
 		return $results;
 	}
+	
+	public function getEnabledModesColumns() {
+		return apply_filters('automatic_product_categories_enabled_columns', [
+			Rule::ENABLED_FOR_EXISTING_PRODUCTS  => 'enable_existing',
+			Rule::ENABLED_FOR_NEW_PRODUCTS => 'enable_new',
+			Rule::SCHEDULE_DAILY => 'enable_schedule_daily',
+			Rule::ENABLED_SCHEDULE => 'enable_schedule',
+		]);
+	}
 
 	/**
 	 * Read enabled rules by specified column
@@ -351,10 +361,8 @@ class APCRulesTable {
 	public function read_enabled( string $column_name, int $value ) {
 		global $wpdb;
 
-		$allowed_columns = [ 'enable_new', 'enable_existing', 'enable_schedule_daily', 'enable_schedule' ];
-
 		// Ensure the column name is valid.
-		if ( ! in_array( $column_name, $allowed_columns, true ) ) {
+		if ( ! in_array( $column_name, $this->getEnabledModesColumns(), true ) ) {
 			return new WP_Error( 'invalid_column_name', __( 'Invalid column name.', 'automatic-product-categories-for-woocommerce' ) );
 		}
 
@@ -449,16 +457,7 @@ class APCRulesTable {
 			return $sanitized_data;
 		}
 
-		$formatted_data = [
-			'name'        => $sanitized_data['name'],
-			'enable'      => $sanitized_data['enable'],
-			'enable_new' => $sanitized_data['enable_new'],
-			'enable_existing' => $sanitized_data['enable_existing'],
-			'enable_schedule' => $sanitized_data['enable_schedule'],
-			'enable_schedule_daily' => $sanitized_data['enable_schedule_daily'],
-			'conditions_enable' => $sanitized_data['conditions_enable'],
-			'conditions_any' => $sanitized_data['conditions_any']
-		];
+		$formatted_data = $this->getRuleDataForDb($sanitized_data);
 		
 		foreach ($this->json_columns as $column) {
 			$formatted_data[$column] = ! empty( $sanitized_data[$column] ) ? wp_json_encode( $sanitized_data[$column] ) : '';
@@ -469,19 +468,7 @@ class APCRulesTable {
 			$this->table_name,
 			$formatted_data,
 			[ 'id' => absint( $id ) ],
-			array_merge(
-				[
-					'%s',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d',
-					'%d'
-				],
-				array_fill(0, count($this->json_columns), '%s')
-			),
+			$this->getDbFormats($formatted_data),
 			[ '%d' ]
 		);
 

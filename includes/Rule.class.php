@@ -9,7 +9,7 @@ class Rule {
 	const ENABLED_DAILY = 3; // no longer used
 	const ENABLED_SCHEDULE = 4;
 	
-	const SCHEDULE_DAILY = 1;
+	const SCHEDULE_DAILY = 11;
 	
 	private $name;
 	private $isEnabled = true;
@@ -271,11 +271,15 @@ class Rule {
 		}
 	}
 	
-	function isScheduleEnabled($schedule=null) {
-		switch ($schedule) {
-			case self::SCHEDULE_DAILY:
-				return $this->isEnabledScheduleDaily;
+	function isScheduleEnabled($schedule) {
+		if ($schedule === 'daily') {
+			$schedule = self::SCHEDULE_DAILY;
 		}
+		return in_array($schedule, $this->getSchedules());
+	}
+	
+	function getSchedules() {
+		return $this->isEnabledScheduleDaily ? [self::SCHEDULE_DAILY] : [];
 	}
 	
 	function getSupportedActions() {

@@ -176,6 +176,15 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
   background-size: 16px auto;
 }
 
+#adminmenu li#toplevel_page_berrypress .wp-submenu a[href="https://berrypress.com/docs"]::after {
+  content: "\f504";
+  font: normal 16px/1 dashicons;
+  display: inline-block;
+  vertical-align: text-bottom;
+  margin-left: 3px;
+  opacity: 0.75;
+}
+
 .berrypress-notice {
   font-weight: 400;
   padding: 10px 15px;

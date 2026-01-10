@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.4
+ * Version:           1.2.5
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.4', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.5', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -41,7 +41,7 @@ class AutomaticProductCategories {
 		add_filter('set-screen-option', [$this, 'filterSubmittedScreenOption'], 10, 3);
 		add_action('save_post_product', [$this, 'processNewProduct'], 10, 3);
 		add_action('woocommerce_update_product', [$this, 'processExistingProduct'], 10, 2);
-		add_action('penthouse_apc_daily_rules', [$this, 'processProductsDaily']);
+		add_action('penthouse_apc_daily_rules', [$this, 'processProductsSchedule']);
 		add_action('wp_ajax_php_apc_run_rule', [$this, 'runRuleAjax']);
 		add_action('admin_init', [$this, 'onAdminInit']);
 
@@ -92,22 +92,6 @@ class AutomaticProductCategories {
 	}
 
 	public function onAdminMenu() {
-
-        add_menu_page(
-	        __('Automatic Product Categories for WooCommerce', 'automatic-product-categories-for-woocommerce'),
-	        __('BerryPress', 'automatic-product-categories-for-woocommerce'),
-	        self::ADMIN_CAPABILITY,
-	        'berrypress',
-	        '',
-            'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iV2Fyc3R3YV8xIiBkYXRhLW5hbWU9IldhcnN0d2EgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTguNjkgNTkuOTYiPgogIDxwYXRoIGQ9Ik0xOC43Myw1Mi40NnYtNy4zN2MwLTIuMzgtLjY3LTQuNzEtMS44NC02LjM3bC0yLjg2LTQuMDktMy4yNS00LjY0LDMuMjUtNC42NCwyLjg2LTQuMDljMS4xNy0xLjY3LDEuODQtMy45OSwxLjg0LTYuMzd2LTcuMzdjMC0yLjcyLjYzLTUuMjcsMS43Mi03LjVoLTUuMzljLTIuOSwwLTUuMjQsMi4zNS01LjI0LDUuMjR2Ny43NGMwLDEuOTQtLjYsMy44NC0xLjcxLDUuNDNMMCwyOS45OGw4LjEsMTEuNTZjMS4xMiwxLjU5LDEuNzEsMy40OSwxLjcxLDUuNDN2Ny43NGMwLDIuOSwyLjM1LDUuMjQsNS4yNCw1LjI0aDUuMzljLTEuMS0yLjIzLTEuNzItNC43OC0xLjcyLTcuNVoiIHN0eWxlPSJmaWxsOiAjRkZGRkZGOyIvPgogIDxwYXRoIGQ9Ik01MS4wOSwyOWMzLjE5LTMuMDgsNS4xNy03LjMyLDUuMTctMTEuOTlDNTYuMjUsNy42Myw0OC4zMSwwLDM4LjU0LDBoLTUuODVjLTMuMjQsMC01Ljg2LDMuMzYtNS44Niw3LjV2Ny4zN2MwLDQuMDYtMS4xNyw3Ljk4LTMuMywxMS4wMmwtMi44Niw0LjA5LDIuODYsNC4wOWMyLjEzLDMuMDQsMy4zLDYuOTYsMy4zLDExLjAydjcuMzdjMCw0LjE0LDIuNjIsNy41LDUuODYsNy41aDguMjhjOS43NywwLDE3LjcxLTcuNjMsMTcuNzEtMTcuMDEsMC01Ljc3LTMuMDEtMTAuODgtNy42LTEzLjk1WiIgc3R5bGU9ImZpbGw6ICNGRkZGRkY7Ii8+Cjwvc3ZnPg==',
-            59
-        );
-
-		// Remove the "BerryPress" submenu item
-		add_action('admin_menu', function () {
-			remove_submenu_page('berrypress', 'berrypress');
-		}, 999);
-
 		$adminPageClass = apply_filters('automatic_product_categories_admin_page_class', AdminPage::class);
 
 		// Add submenu item for Automatic Product Categories
@@ -129,13 +113,13 @@ class AutomaticProductCategories {
 			check_ajax_referer('bulk-php-apc-rules');
 			
 			// Increase memory limit for bulk processing
-			// phpcs:ignore WordPress.PHP.IniSet.memory_limit_Blacklisted
+			// phpcs:ignore WordPress.PHP.IniSet.memory_limit_Blacklisted, Squiz.PHP.DiscouragedFunctions.Discouraged
 			@ini_set('memory_limit', '512M');
 			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 			@set_time_limit(300);
 			
 			if (is_array($_POST['php_apc'] ?? null)) {
-				require_once(__DIR__.'/includes/Rule.class.php');
+				self::includeRuleClass();
 				require_once(__DIR__.'/includes/RuleCondition.class.php');
 				
 				// Get offset from request (default to 0)
@@ -220,8 +204,8 @@ class AutomaticProductCategories {
 			wp_set_script_translations('php_auto_productcats_admin', 'automatic-product-categories-for-woocommerce');
 
 			add_filter('admin_body_class', [$this, 'addAdminBodyClass']);
-
-			require_once(__DIR__.'/includes/Rule.class.php');
+			
+			self::includeRuleClass();
 			require_once(__DIR__.'/includes/RuleCondition.class.php');
 			wp_localize_script('php_auto_productcats_admin', 'php_auto_productcats', [
 				'conditions' => RuleCondition::getTypes(),
@@ -239,25 +223,28 @@ class AutomaticProductCategories {
 			$this->rulesListTable->prepare_items();
 		}
 	}
-
+	
+	public static function includeRuleClass() {
+		require_once(__DIR__.'/includes/Rule.class.php');
+	}
+	
 	public function addAdminBodyClass($classes) {
 		$classes .= ' berrypress-page ';
 		return $classes;
 	}
 
 	public function getEnabledRules( $enabledMode = null ) {
-		require_once(__DIR__.'/includes/Rule.class.php');
+		self::includeRuleClass();
+		
+		$table = $this->rulesTable();
 
-		$enabledModesColumns[ Rule::ENABLED_FOR_EXISTING_PRODUCTS ] = 'enable_existing';
-		$enabledModesColumns[ Rule::ENABLED_FOR_NEW_PRODUCTS ] = 'enable_new';
-		$enabledModesColumns[ Rule::ENABLED_DAILY ] = 'enable_schedule_daily';
-		$enabledModesColumns[ Rule::ENABLED_SCHEDULE ] = 'enable_schedule';
+		$enabledModesColumns = $table->getEnabledModesColumns();
 
 		if ( ! key_exists( $enabledMode, $enabledModesColumns ) ) {
 			return [];
 		}
 
-        $rules = $this->rulesTable()->read_enabled( $enabledModesColumns[$enabledMode], 1 );
+        $rules = $table->read_enabled( $enabledModesColumns[$enabledMode], 1 );
 
 		$rules = array_map(function($rule) {
 			try {
@@ -274,7 +261,7 @@ class AutomaticProductCategories {
 			$fromPost = true;
 		}
 		
-		require_once(__DIR__.'/includes/Rule.class.php');
+		self::includeRuleClass();
 		require_once(__DIR__.'/includes/RuleCondition.class.php');
 		
 		$rules = [];
@@ -295,6 +282,7 @@ class AutomaticProductCategories {
 		}
 
 		if (isset($submittedData)) {
+			$schedules = [];
 			foreach ($submittedData as $ruleId => $ruleData) {
 				if (!$ruleId || !is_string($ruleId) || $ruleId[0] !== 'r') {
 					continue;
@@ -305,8 +293,8 @@ class AutomaticProductCategories {
 				}
 
 				$rule = $this->ruleFromArray($ruleData);
-				if ($rule->isEnabled(Rule::ENABLED_SCHEDULE) && $rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)) {
-					$hasDailyRule = true;
+				if ($rule->isEnabled(Rule::ENABLED_SCHEDULE)) {
+					$schedules = array_merge($schedules, $rule->getSchedules());
 				}
 				$rules['r'.$ruleId] = $rule;
 				
@@ -371,18 +359,19 @@ class AutomaticProductCategories {
 				}
 			}
 		}
-
-        $this->resetDailySchedule( $hasDailyRule ?? false);
+		
+        $this->resetSchedule( Rule::SCHEDULE_DAILY, 'daily', in_array(Rule::SCHEDULE_DAILY, $schedules) );
+		do_action('php_apc_reset_schedules', $schedules);
 	}
 
-    public function resetDailySchedule( $hasDailyRule ) {
-	    $nextDailyEventTime = wp_next_scheduled('penthouse_apc_daily_rules');
-	    if ($hasDailyRule) {
+    public function resetSchedule( $scheduleType, $wpSchedule, $hasRule ) {
+	    $nextDailyEventTime = wp_next_scheduled('penthouse_apc_daily_rules', [$scheduleType]);
+	    if ($hasRule) {
 		    if (!$nextDailyEventTime) {
-			    wp_schedule_event( time() + 60, 'daily', 'penthouse_apc_daily_rules' );
+			    wp_schedule_event( time() + 60, $wpSchedule, 'penthouse_apc_daily_rules', [$scheduleType] );
 		    }
 	    } else if ($nextDailyEventTime) {
-		    wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
+		    wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules', [$scheduleType]);
 	    }
     }
     
@@ -427,7 +416,7 @@ class AutomaticProductCategories {
 			'enable_new' => (int) !empty($ruleData['enable_new']),
 			'enable_existing' => (int) !empty($ruleData['enable_existing']),
 			'enable_schedule' => (int) !empty($ruleData['enable_schedule']),
-			'enable_schedule_daily' => (int) !empty($ruleData['enable_schedule_daily']),
+			'enable_schedule_daily' => (sanitize_text_field(wp_unslash($ruleData['schedule_type'] ?? '')) === 'daily') ? 1 : 0,
 			'conditions' => [],
 			'conditions_enable' => (int) ($ruleData['conditions_enable'] ?? false),
 			'conditions_any' => (int) ($ruleData['conditions_any'] ?? false),
@@ -466,7 +455,7 @@ class AutomaticProductCategories {
 	}
 	
 	private function processProduct($product, $rules) {
-		require_once(__DIR__.'/includes/Rule.class.php');
+		self::includeRuleClass();
 		
 		if (!is_object($product)) {
 			$product = wc_get_product($product);
@@ -479,7 +468,7 @@ class AutomaticProductCategories {
 	
 	public function processNewProduct($productId, $product=null, $isExisting=true) {
 		if (!$isExisting) {
-			require_once(__DIR__.'/includes/Rule.class.php');
+			self::includeRuleClass();
 			
 			if ($product === null || !is_a($product, 'WC_Product')) {
 				$product = is_object($productId) ? $productId : wc_get_product($productId);
@@ -491,7 +480,7 @@ class AutomaticProductCategories {
 	}
 	
 	public function processExistingProduct($productId, $product=null) {
-		require_once(__DIR__.'/includes/Rule.class.php');
+		self::includeRuleClass();
 
 		if ($product === null) {
 			$product = is_object($productId) ? $productId : wc_get_product($productId);
@@ -502,11 +491,11 @@ class AutomaticProductCategories {
 		}
 	}
 	
-	public function processProductsDaily() {
-		require_once(__DIR__.'/includes/Rule.class.php');
+	public function processProductsSchedule($scheduleType) {
+		self::includeRuleClass();
 		require_once(__DIR__.'/includes/RuleCondition.class.php');
 		$this->runRules(
-			array_merge($this->getEnabledRules(Rule::ENABLED_SCHEDULE), $this->getEnabledRules(Rule::ENABLED_DAILY))
+			array_filter($this->getEnabledRules($scheduleType), function($rule) { return $rule->isEnabled(Rule::ENABLED_SCHEDULE); })
 		);
 	}
 }
@@ -601,9 +590,10 @@ class AdminPage extends \BerryPress\Admin\Page {
 AutomaticProductCategories::instance();
 
 register_deactivation_hook(__FILE__, function() {
+	AutomaticProductCategories::includeRuleClass();
 	// Clear scheduled events
-	$nextDailyEventTime = wp_next_scheduled('penthouse_apc_daily_rules');
-	if ($nextDailyEventTime) {
-		wp_unschedule_event($nextDailyEventTime, 'penthouse_apc_daily_rules');
+	$nextEventTime = wp_next_scheduled('penthouse_apc_daily_rules', [Rule::SCHEDULE_DAILY]);
+	if ($nextEventTime) {
+		wp_unschedule_event($nextEventTime, 'penthouse_apc_daily_rules', [Rule::SCHEDULE_DAILY]);
 	}
 });

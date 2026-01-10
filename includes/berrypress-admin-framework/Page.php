@@ -4,6 +4,40 @@ namespace BerryPress\Admin;
 defined( 'ABSPATH' ) || exit;
 
 abstract class Page {
+	
+	public static function maybeRegisterBerryPressAdminMenu() {
+		if (empty($GLOBALS['_registered_pages']['toplevel_page_berrypress'])) {
+			$bpLabel = __('BerryPress', 'automatic-product-categories-for-woocommerce');
+			$docsLabel = __('Documentation', 'automatic-product-categories-for-woocommerce');
+			
+			add_menu_page(
+			   $bpLabel,
+				__('BerryPress', 'automatic-product-categories-for-woocommerce'),
+				'read',
+				'berrypress',
+				'',
+				'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iV2Fyc3R3YV8xIiBkYXRhLW5hbWU9IldhcnN0d2EgMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTguNjkgNTkuOTYiPgogIDxwYXRoIGQ9Ik0xOC43Myw1Mi40NnYtNy4zN2MwLTIuMzgtLjY3LTQuNzEtMS44NC02LjM3bC0yLjg2LTQuMDktMy4yNS00LjY0LDMuMjUtNC42NCwyLjg2LTQuMDljMS4xNy0xLjY3LDEuODQtMy45OSwxLjg0LTYuMzd2LTcuMzdjMC0yLjcyLjYzLTUuMjcsMS43Mi03LjVoLTUuMzljLTIuOSwwLTUuMjQsMi4zNS01LjI0LDUuMjR2Ny43NGMwLDEuOTQtLjYsMy44NC0xLjcxLDUuNDNMMCwyOS45OGw4LjEsMTEuNTZjMS4xMiwxLjU5LDEuNzEsMy40OSwxLjcxLDUuNDN2Ny43NGMwLDIuOSwyLjM1LDUuMjQsNS4yNCw1LjI0aDUuMzljLTEuMS0yLjIzLTEuNzItNC43OC0xLjcyLTcuNVoiIHN0eWxlPSJmaWxsOiAjRkZGRkZGOyIvPgogIDxwYXRoIGQ9Ik01MS4wOSwyOWMzLjE5LTMuMDgsNS4xNy03LjMyLDUuMTctMTEuOTlDNTYuMjUsNy42Myw0OC4zMSwwLDM4LjU0LDBoLTUuODVjLTMuMjQsMC01Ljg2LDMuMzYtNS44Niw3LjV2Ny4zN2MwLDQuMDYtMS4xNyw3Ljk4LTMuMywxMS4wMmwtMi44Niw0LjA5LDIuODYsNC4wOWMyLjEzLDMuMDQsMy4zLDYuOTYsMy4zLDExLjAydjcuMzdjMCw0LjE0LDIuNjIsNy41LDUuODYsNy41aDguMjhjOS43NywwLDE3LjcxLTcuNjMsMTcuNzEtMTcuMDEsMC01Ljc3LTMuMDEtMTAuODgtNy42LTEzLjk1WiIgc3R5bGU9ImZpbGw6ICNGRkZGRkY7Ii8+Cjwvc3ZnPg==',
+				59
+			);
+
+			add_action('admin_menu', function() use ($docsLabel) {
+				remove_submenu_page('berrypress', 'berrypress');
+				
+				add_submenu_page(
+					'berrypress',
+					$docsLabel,
+					$docsLabel,
+					'read',
+					'https://berrypress.com/docs/',
+					''
+				);
+			}, 999);
+			
+			add_action('admin_footer', function() {
+				echo('<script>(function(l) {l && (l.target=\'_blank\');})(document.querySelector(\'#toplevel_page_berrypress > ul a[href^="https://berrypress.com/"]\'));</script>');
+			});
+		}
+	}
 
 	/**
 	 * Check if we're in Black Friday promotional period and return appropriate notice
@@ -280,3 +314,5 @@ abstract class Page {
 	abstract function body();
 	
 }
+
+add_action('admin_menu', [Page::class, 'maybeRegisterBerryPressAdminMenu'], 1);

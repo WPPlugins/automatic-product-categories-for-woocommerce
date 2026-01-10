@@ -241,15 +241,27 @@ class RulesListTable extends \WP_List_Table {
 									</p>
 
 									<ul>
+										<?php
+											$defaultDisplaySchedules = [
+												'daily' => __('Schedule daily', 'automatic-product-categories-for-woocommerce'),
+												'hourly' => __('Schedule hourly', 'automatic-product-categories-for-woocommerce'),
+												'weekly' => __('Schedule weekly', 'automatic-product-categories-for-woocommerce'),
+											];
+											$supportedSchedules = apply_filters( 'automatic_product_categories_schedule_options', ['daily' => ''] );
+											foreach ( array_merge($defaultDisplaySchedules, array_diff_key($supportedSchedules, $defaultDisplaySchedules)) as $scheduleType => $scheduleLabel ) {
+										?>
 										<li>
 											<div class="berrypress-field">
-												<input type="checkbox" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_daily" name="php_apc[r<?php echo((int) $ruleId); ?>][enable_schedule_daily]" value="1"<?php checked($rule->isScheduleEnabled(Rule::SCHEDULE_DAILY)); ?>>
-
-												<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_daily">
-													<?php esc_html_e('Schedule daily', 'automatic-product-categories-for-woocommerce'); ?>
+												<input type="radio" class="php-apc-toggle" id="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_<?php echo(esc_attr($scheduleType)); ?>" name="php_apc[r<?php echo((int) $ruleId); ?>][schedule_type]" value="<?php echo(esc_attr($scheduleType)); ?>"<?php if (isset($supportedSchedules[$scheduleType])) checked($rule->isScheduleEnabled($scheduleType)); else echo(' disabled'); ?>>
+												<label for="php_apc_rule_<?php echo((int) $ruleId); ?>_enable_schedule_<?php echo(esc_attr($scheduleType)); ?>">
+													<?php echo(esc_html($scheduleLabel)); ?>
+													<?php if (!isset($supportedSchedules[$scheduleType])) { ?><span class="php-apc-pro-badge"><?php esc_html_e('Pro', 'automatic-product-categories-for-woocommerce'); ?></span><?php } ?>
 												</label>
 											</div>
 										</li>
+										<?php
+											}
+										?>
 									</ul>
 								</div>
 							</div>
