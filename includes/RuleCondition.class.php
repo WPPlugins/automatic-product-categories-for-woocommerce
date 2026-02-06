@@ -258,7 +258,19 @@ class RuleCondition {
 					'type' => 'select',
 					'options' => wc_get_product_stock_status_options(),
 					'test' => function($condition, $product) {
-						return $product->get_manage_stock() && $condition->listMatch($product->get_stock_status());
+						return $condition->listMatch($product->get_stock_status());
+					}
+				],
+				'manage_stock' => [
+					'title' => __('manage stock enabled', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'select',
+					'options' => [
+						'yes' => __('Yes', 'automatic-product-categories-for-woocommerce'),
+						'no' => __('No', 'automatic-product-categories-for-woocommerce'),
+					],
+					'test' => function($condition, $product) {
+						$manages = $product->get_manage_stock() ? 'yes' : 'no';
+						return $condition->listMatch($manages);
 					}
 				],
 				'stock_quantity' => [

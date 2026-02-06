@@ -1,9 +1,14 @@
+@charset "UTF-8";
 /*!
  * BerryPress SCSS Framework
  * Copyright (c) 2025 BerryPress
  * Source code: https://github.com/BerryPress/scss-framework
  * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
+/*!
+This file includes a modified icon font originally licensed under the Apache License 2.0.
+Modified by BerryPress - unused icons removed.”
+*/
 @font-face {
   font-family: "Material Symbols Rounded BerryPress";
   font-style: normal;

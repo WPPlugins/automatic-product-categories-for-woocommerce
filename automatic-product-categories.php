@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.5
+ * Version:           1.2.6
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.5', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.6', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -592,8 +592,5 @@ AutomaticProductCategories::instance();
 register_deactivation_hook(__FILE__, function() {
 	AutomaticProductCategories::includeRuleClass();
 	// Clear scheduled events
-	$nextEventTime = wp_next_scheduled('penthouse_apc_daily_rules', [Rule::SCHEDULE_DAILY]);
-	if ($nextEventTime) {
-		wp_unschedule_event($nextEventTime, 'penthouse_apc_daily_rules', [Rule::SCHEDULE_DAILY]);
-	}
+	wp_clear_scheduled_hook('penthouse_apc_daily_rules', [Rule::SCHEDULE_DAILY]);
 });

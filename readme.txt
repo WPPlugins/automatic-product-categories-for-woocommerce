@@ -4,7 +4,7 @@ Tags: woocommerce, manage categories, tags, automation, product management
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,6 +100,10 @@ Support for custom fields and advanced logic is available in the Pro version.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/7569d451-f0f4-4d20-8cb4-c3b1e9784cbe )
 
 == Changelog ==
+
+=== 1.2.6 ===
+- Fix: Stock status condition now works for products without "manage stock" enabled
+- Add: New condition "manage stock enabled" (yes/no)
 
 === 1.2.5 ===
 - Fix: Scheduled trigger issues
