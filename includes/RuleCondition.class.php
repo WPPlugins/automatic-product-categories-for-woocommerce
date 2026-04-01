@@ -30,10 +30,16 @@ class RuleCondition {
 			case 'currency':
 				$allowedMatchTypes = ['exact', 'notexact', '<', '<=', '>', '>=', 'between', 'notbetween'];
 				break;
+			case 'secondary_select':
+			case 'searchable_select':
+				$allowedMatchTypes = ['', 'not'];
+				break;
 			default:
 				$allowedMatchTypes = [''];
 		}
 		
+		$allowedMatchTypes = apply_filters('berrypress_apc_allowed_match_types', $allowedMatchTypes, $type, $types[$type]);
+	
 		$matchType = wp_specialchars_decode($matchType);
 		
 		if (!in_array($matchType, $allowedMatchTypes)) {
@@ -132,13 +138,20 @@ class RuleCondition {
 	}
 	
 	function listMatch($testValues, $useValue2=false) {
+		$testValues = (array) $testValues;
+		$filtered = apply_filters('berrypress_apc_list_match', null, $this->matchType, $testValues, $this->values, $useValue2);
+		if ($filtered !== null) {
+			return (bool) $filtered;
+		}
+
 		if (!isset($this->values[$useValue2 ? 1 : 0])) {
 			return false;
 		}
 		
 		$value = ($useValue2 ? $this->values[1] : $this->values[0]);
-		
-		return (bool) array_intersect($value, (array) $testValues);
+
+		$matches = (bool) array_intersect($value, $testValues);
+		return $this->matchType === 'not' ? !$matches : $matches;
 	}
 	
 	static function fromArray($arr) {
@@ -176,7 +189,7 @@ class RuleCondition {
  Click on the note to open documentation.',
 				'automatic-product-categories-for-woocommerce'
 			);
-			self::$types = apply_filters('automatic_product_categories_rule_conditions', [
+			$conditions = [
 				'title' => [
 					'title' => __('title', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'string',
@@ -306,12 +319,39 @@ class RuleCondition {
 					}
 					
 				],
+				'attribute_name' => [
+					'title' => __('attribute term name', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'item_string',
+					'test' => function($condition, $product) use ($attributes) {
+						$allMustMatch = $condition->hasExclusiveMatchType();
+						foreach ( $attributes as $attribute ) {
+							foreach ( wc_get_product_terms( $product->get_id(), 'pa_'.$attribute->attribute_name, ['fields' => 'names'] ) as $termName ) {
+								if ( $condition->stringValueMatch(html_entity_decode($termName)) ) {
+									if (!$allMustMatch) {
+										return true;
+									}
+								} else if ($allMustMatch) {
+									return false;
+								}
+							}
+						}
+						return $allMustMatch;
+					}
+				],
 				'meta' => [
 					'title' => __('meta field', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'secondary_string',
 					'options' => self::getProductMetaKeys(),
 					'test' => function($condition, $product) {
 						return $condition->stringValueMatch($product->get_meta(current($condition->getValue())), null, true);
+					}
+				],
+				'category_value' => [
+					'title' => __('category value', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'searchable_select',
+					'options' => array_map('html_entity_decode', get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC']) ?: []),
+					'test' => function($condition, $product) {
+						return $condition->listMatch(wc_get_product_terms( $product->get_id(), 'product_cat', ['fields' => 'ids'] ));
 					}
 				],
 				'category' => [
@@ -352,7 +392,84 @@ class RuleCondition {
 					'note' => $categoriesTagsNote,
 					'documentation' => 'https://berrypress.co/docs/automatic-product-categories-for-woocommerce/conditions#category-taxonomy-comparisons'
 				],
-			]);
+			];
+			
+			$taxonomies = get_taxonomies(['object_type' => ['product']], 'objects');
+			array_walk( $taxonomies, function($taxonomy) use (&$conditions) {
+				if (!in_array(
+					$taxonomy->name,
+					array_merge(
+						['product_type', 'product_cat', 'product_tag'],
+						array_map(
+							function($attribute) {
+								return 'pa_'.$attribute->attribute_name;
+							},
+							wc_get_attribute_taxonomies()
+						)
+					)
+				)) {
+					$taxonomyName = $taxonomy->name;
+					if (!empty($taxonomy->labels->singular_name)) {
+						$title = $taxonomy->labels->singular_name;
+					} else if (!empty($taxonomy->labels->name)) {
+						$title = $taxonomy->labels->name;
+					} else {
+						$title = $taxonomyName;
+					}
+					
+					$conditions['taxonomy_'.$taxonomyName] = [
+						'title' => sprintf(
+							// translators: %s is the option name
+							__('%s [Pro]', 'automatic-product-categories-for-woocommerce'),
+							// translators: %s is the taxonomy
+							sprintf(__('%s name', 'automatic-product-categories-for-woocommerce'), strtolower($title))
+						),
+						'disabled' => true
+					];
+					
+					// Add a searchable dropdown condition right after the string-match condition for brand taxonomies
+					if ($taxonomyName === 'product_brand') {
+						$conditions['brand_value'] = [
+							'title' => sprintf(
+								// translators: %s is the option name
+								__('%s [Pro]', 'automatic-product-categories-for-woocommerce'),
+								__('brand value', 'automatic-product-categories-for-woocommerce')
+							),
+							'disabled' => true
+						];
+					}
+					
+				}
+			} );
+			
+			$conditions['index'] = [
+				'title' => sprintf(
+							// translators: %s is the option name
+							__('%s [Pro]', 'automatic-product-categories-for-woocommerce'),
+							__('index', 'automatic-product-categories-for-woocommerce')
+						),
+				'disabled' => true
+			];
+			
+			$conditions['prob_percent'] = [
+				'title' => sprintf(
+							// translators: %s is the option name
+							__('%s [Pro]', 'automatic-product-categories-for-woocommerce'),
+							__('probability (%)', 'automatic-product-categories-for-woocommerce')
+						),
+				'disabled' => true
+			];
+			
+			$conditions['prob_count'] = [
+				'title' => sprintf(
+							// translators: %s is the option name
+							__('%s [Pro]', 'automatic-product-categories-for-woocommerce'),
+							 __('probability (count)', 'automatic-product-categories-for-woocommerce')
+						),
+				'disabled' => true
+			];
+			
+			self::$types = apply_filters('automatic_product_categories_rule_conditions', $conditions);
 		}
 		
 		return self::$types;

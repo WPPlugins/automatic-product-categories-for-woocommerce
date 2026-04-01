@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.6
+ * Version:           1.2.7
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -11,7 +11,7 @@
  * Requires at least: 6.2
  * Text Domain:       automatic-product-categories-for-woocommerce
  * GitHub Plugin URI: BerryPress/automatic-product-categories-for-woocommerce
- * WC tested up to:   10.4
+ * WC tested up to:   10.6
  * WC requires at least: 7.0
  */
 
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.6', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.7', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
@@ -200,7 +200,7 @@ class AutomaticProductCategories {
 
 			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin.min.css', __FILE__), null, self::VERSION);
 			wp_enqueue_style('berrypress_global_admin_page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page.min.css', __FILE__), null, self::VERSION);
-			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.min.js', __FILE__), ['wp-i18n', 'wp-hooks'], self::VERSION, true);
+			wp_enqueue_script('php_auto_productcats_admin', plugins_url('assets/js/admin.min.js', __FILE__), ['wp-i18n', 'wp-hooks', 'jquery-ui-sortable'], self::VERSION, true);
 			wp_set_script_translations('php_auto_productcats_admin', 'automatic-product-categories-for-woocommerce');
 
 			add_filter('admin_body_class', [$this, 'addAdminBodyClass']);

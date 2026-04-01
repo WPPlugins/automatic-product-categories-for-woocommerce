@@ -288,6 +288,28 @@ This file is part of Automatic Product Categories for WooCommerce. For copyright
   margin-bottom: 4px;
   vertical-align: top;
 }
+.berrypress-page table.php-apc-rules.berrypress-table i.berrypress-icon-drag-indicator::before {
+  content: "\e945";
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .php-apc-drag-handle {
+  cursor: grab;
+  opacity: 0.4;
+  vertical-align: middle;
+  margin-top: 5px;
+  color: #5A607F;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .php-apc-drag-handle:hover {
+  opacity: 0.8;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li.ui-sortable-helper {
+  background: #fafbfd;
+}
+.berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li.ui-sortable-placeholder {
+  visibility: visible !important;
+  border: 1px dashed #d7dbec;
+  background: transparent;
+  height: 30px;
+}
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-actions > li > .select2,
 .berrypress-page table.php-apc-rules.berrypress-table ul.php-apc-list-conditions > li > .select2 {
   margin-bottom: 0;

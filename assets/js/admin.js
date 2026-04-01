@@ -267,11 +267,12 @@ jQuery(document).ready(function($) {
 			
 			var $conditionSelect = $('<select>').addClass('php-apc-condition-select').attr('name', 'php_apc[r' + ruleId + '][conditions][condition][' + i + ']').append(
 				Object.entries(window.php_auto_productcats.conditions).map( function(condition) {
-					return $('<option>').attr('value', condition[0]).text(condition[1].title);
+					return $('<option>').attr({value: condition[0], disabled: condition[1].disabled ?? false}).text(condition[1].title);
 				} )
 			);
 			$conditionsList.append(
 				$('<li>').append(
+					$('<i>').addClass('berrypress-icon-drag-indicator php-apc-drag-handle'),
 					$conditionObjectSelect,
 					$conditionSelect,
 					$('<button>').attr('type', 'button')
@@ -281,11 +282,12 @@ jQuery(document).ready(function($) {
 				)
 			);
 			
+			var $conditionLi = $conditionSelect.parent();
 			$conditionSelect.val(selectedConditions[i][0]).trigger('change');
-			$conditionSelect.siblings('select[name$="[match][' + i + ']"]:first').val(selectedConditions[i][1]).trigger('change');
-			$conditionSelect.siblings(':input[name$="[value][' + i + '][]"]:first').val(selectedConditions[i][2][0]).trigger('change');
+			$conditionLi.find('select[name$="[match][' + i + ']"]:first').val(selectedConditions[i][1]).trigger('change');
+			$conditionLi.find(':input[name$="[value][' + i + '][]"]:first').val(selectedConditions[i][2][0]).trigger('change');
 			if (selectedConditions[i][2].length > 1) {
-				$conditionSelect.siblings(':input[name$="[value2][' + i + '][]"]:first').val(selectedConditions[i][2][1]).trigger('change');
+				$conditionLi.find(':input[name$="[value2][' + i + '][]"]:first').val(selectedConditions[i][2][1]).trigger('change');
 			}
 		}
 		
@@ -294,6 +296,17 @@ jQuery(document).ready(function($) {
 				$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-condition').text( wp.i18n.__('Add Condition', 'automatic-product-categories-for-woocommerce') )
 			)
 		);
+		
+		$conditionsList.sortable({
+			handle: '.php-apc-drag-handle',
+			items: '> li:not(:last-child)',
+			placeholder: 'ui-sortable-placeholder',
+			axis: 'y',
+			tolerance: 'pointer',
+			update: function() {
+				$('.php-apc-unsaved-changes').show();
+			}
+		});
 		
 		$row.find('.php-apc-list-actions').each(function() {
 			var $actionsList = $(this);
@@ -370,7 +383,7 @@ jQuery(document).ready(function($) {
 		$this.closest('fieldset').find('.php-apc-condition-note').addClass('hidden').filter(allRuleConditionNotes.join()).removeClass('hidden');
 		
 		var condition = window.php_auto_productcats.conditions[$this.val()];
-		$this.siblings(':not(button,:first-child)').remove();
+		$this.siblings(':not(button,:first-child,.php-apc-condition-object-select)').remove();
 		
 		var subControls = [];
 		
@@ -462,6 +475,24 @@ jQuery(document).ready(function($) {
 						$value2
 					);
 					break;
+				case 'number_exact':
+					subControls.push(
+						$('<input>').attr({
+							type: 'text',
+							name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]'
+						}),
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']',
+							value: ''
+						}),
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]',
+							value: ''
+						})
+					);
+					break;
 				case 'select':
 					var entries = Object.entries(condition.options);
 					subControls.push(
@@ -483,7 +514,39 @@ jQuery(document).ready(function($) {
 						})
 					);
 					break;
+				case 'searchable_select':
+					var searchableMatchOptions = wp.hooks.applyFilters('php-apc-list-match-options', [
+						['', wp.i18n.__('is', 'automatic-product-categories-for-woocommerce')],
+						['not', wp.i18n.__('is not', 'automatic-product-categories-for-woocommerce')],
+					], 'searchable_select');
+					var $searchableMatchSelect = $('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']').addClass('php-apc-list-match-select').append(
+						searchableMatchOptions.map( function(option) {
+							return $('<option>').attr('value', option[0]).text(option[1]);
+						} )
+					);
+					var $searchableValueSelect = $('<select>').attr({
+						name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]',
+						multiple: true
+					}).addClass('php-apc-searchable-select').append(
+						Object.entries(condition.options).map( function(option) {
+							return $('<option>').attr('value', option[0]).text(option[1]);
+						} )
+					);
+					subControls.push(
+						$searchableMatchSelect,
+						$searchableValueSelect,
+						$('<input>').attr({
+							type: 'hidden',
+							name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
+						}),
+						$('<a>').attr({'href': '#', 'data-tooltip': wp.i18n.__('You can select multiple values. "is" matches if the product has at least one of the selected values. "is not" matches if the product has none of the selected values.', 'automatic-product-categories-for-woocommerce')}).addClass('berrypress-doc-note').append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Note', 'automatic-product-categories-for-woocommerce')), $('<i>').addClass('berrypress-icon-info')).on('click', function(e) { e.preventDefault(); })
+					);
+					break;
 				case 'secondary_select':
+					var secondaryMatchOptions = wp.hooks.applyFilters('php-apc-list-match-options', [
+						['', wp.i18n.__('is', 'automatic-product-categories-for-woocommerce')],
+						['not', wp.i18n.__('is not', 'automatic-product-categories-for-woocommerce')],
+					], 'secondary_select');
 					subControls.push(
 						$('<select>').attr({
 								name: 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]'
@@ -492,10 +555,12 @@ jQuery(document).ready(function($) {
 								return $('<option>').attr('value', option[0]).text(option[1].title);
 							} )
 						).addClass('php-apc-secondary-select'),
-						$('<input>').attr({
-							type: 'hidden',
-							name: 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']'
-						})
+						$('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']').addClass('php-apc-list-match-select').append(
+							secondaryMatchOptions.map( function(option) {
+								return $('<option>').attr('value', option[0]).text(option[1]);
+							} )
+						),
+						$('<a>').attr({'href': '#', 'data-tooltip': wp.i18n.__('You can select multiple values. "is" matches if the product has at least one of the selected values. "is not" matches if the product has none of the selected values.', 'automatic-product-categories-for-woocommerce')}).addClass('berrypress-doc-note').append($('<span>').addClass('berrypress-visually-hidden').text(wp.i18n.__('Note', 'automatic-product-categories-for-woocommerce')), $('<i>').addClass('berrypress-icon-info')).on('click', function(e) { e.preventDefault(); })
 					);
 					break;
 				case 'secondary_string':
@@ -551,6 +616,13 @@ jQuery(document).ready(function($) {
 			}
 			
 			$this.after(subControls);
+			$this.siblings('.php-apc-searchable-select').each(function() {
+				var $sel = $(this);
+				if ($.fn.selectWoo) {
+					$sel.wrap('<div class="berrypress-multiple-dropdown-container berrypress-multiple-dropdown-container-sm"></div>');
+				$sel.selectWoo({dropdownCssClass: 'berrypress-multiple-dropdown berrypress-apc-cond-select2-multiple-dropdown'});
+				}
+			});
 			$this.siblings('.php-apc-secondary-select').trigger('change');
 		}
 	});
@@ -562,17 +634,22 @@ jQuery(document).ready(function($) {
 		ruleId = fieldName.substring(8, fieldName.indexOf(']'));
 		conditionId = fieldName.substring(fieldName.lastIndexOf('[', fieldName.length - 3) + 1, fieldName.length - 3);
 		
-		$this.next('select').remove();
+		$this.siblings('.berrypress-multiple-dropdown-container').remove();
+		$this.siblings('select[multiple]').remove();
 		var subCondition = window.php_auto_productcats.conditions[$this.prev().val()].options[$this.val()];
 		
-		$('<select>').attr({
+		var $value2Select = $('<select>').attr({
 			name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]',
 			multiple: true
-		}).append(
+		}).addClass('php-apc-searchable-select').append(
 			Object.entries(subCondition.options).map( function(option) {
 				return $('<option>').attr('value', option[0]).text(option[1]);
 			} )
-		).insertAfter($this);
+		).insertAfter($this.next('select'));
+		if ($.fn.selectWoo) {
+			$value2Select.wrap('<div class="berrypress-multiple-dropdown-container berrypress-multiple-dropdown-container-sm"></div>');
+			$value2Select.selectWoo({dropdownCssClass: 'berrypress-multiple-dropdown berrypress-apc-cond-select2-multiple-dropdown'});
+		}
 	});
 	
 	$('.php-apc-rules tbody tr:not(.php-apc-template,.php-apc-rule-edit,.hidden)').each(function() {
