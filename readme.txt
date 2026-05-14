@@ -4,7 +4,7 @@ Tags: woocommerce, manage categories, tags, automation, product management
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.0
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -168,6 +168,9 @@ Support for custom fields and advanced logic is available in the Pro version.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/7569d451-f0f4-4d20-8cb4-c3b1e9784cbe )
 
 == Changelog ==
+
+= 1.2.8 =
+- Fix: Performance, process 50 products per AJAX batch instead of 5 when running rules manually.
 
 = 1.2.7 =
 - Add: New condition "attribute term name" - text comparison on attribute term names across all attributes
