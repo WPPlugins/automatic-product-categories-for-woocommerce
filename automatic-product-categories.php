@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.8
+ * Version:           1.2.9
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -11,7 +11,7 @@
  * Requires at least: 6.2
  * Text Domain:       automatic-product-categories-for-woocommerce
  * GitHub Plugin URI: BerryPress/automatic-product-categories-for-woocommerce
- * WC tested up to:   10.7
+ * WC tested up to:   11.0
  * WC requires at least: 7.0
  */
 
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.8', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.9', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $ruleClass, $rulesTable;
