@@ -2,9 +2,9 @@
 Contributors: berrypress
 Tags: woocommerce, manage categories, tags, automation, product management
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.2.9
+Stable tag: 1.2.10
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -158,6 +158,9 @@ Yes! With Pro version you can target any custom taxonomy, including ones registe
 = Can I schedule rules to run at specific intervals? =
 Yes. Rules can be scheduled to run daily. With the Pro version, you can also use hourly and weekly schedules (in addition to daily).
 
+= Does it work with the WooCommerce product importer, the REST API and sync plugins? =
+Yes. Rules set to "For new products" run for products created with the WooCommerce CSV importer, the REST API, the product editor and most sync plugins, after WooCommerce has finished saving the product. When an import updates an existing product (a CSV row with a product ID), rules set to "For existing products (when updated)" run instead. To apply a rule to products that already exist, use the Run button.
+
 = Can I assign or remove tags/categories in bulk? =
 Yes - using rule actions based on defined conditions.
 
@@ -168,6 +171,15 @@ Support for custom fields and advanced logic is available in the Pro version.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/7569d451-f0f4-4d20-8cb4-c3b1e9784cbe )
 
 == Changelog ==
+
+= 1.2.10 =
+- Fix: "For new products" now works for products created with the WooCommerce CSV importer, the REST API, sync plugins and the product editor. Rules now run after WooCommerce has finished saving a new product, instead of on the empty auto-draft or before the product's categories were saved.
+- Change: Rules set to "For existing products (when updated)" no longer run when a product is first saved in the editor. Use "For new products" for that case.
+- Add: Optional debug log (new "Debug log" page, off by default) showing which trigger ran which rule on which product, and the terms before and after. It can be cleared at any time and keeps the last 30,000 entries (approximately).
+- Fix: Fatal error when saving rules without any rule in the submitted form (for example after removing the last rule), which also left the scheduled event in place.
+- Fix: The rule settings toggle ignored clicks on its arrow icon.
+- Styling improvements in the rules table
+- Add Black Friday promo bar
 
 = 1.2.9 =
 - Improvement: For manual runs, disable WordPress object caching while the rules were running, which may significantly impact performance when processing a large number of products.

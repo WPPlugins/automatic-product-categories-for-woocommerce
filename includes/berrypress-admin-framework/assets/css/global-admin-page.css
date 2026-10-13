@@ -1,6 +1,7 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap");
 /*!
  * BerryPress SCSS Framework
- * Copyright (c) 2025 BerryPress
+ * Copyright (c) 2026 BerryPress
  * Source code: https://github.com/BerryPress/scss-framework
  * License: https://github.com/BerryPress/scss-framework/blob/main/LICENSE
  */
@@ -12,12 +13,9 @@
     transform: rotate(360deg);
   }
 }
-.berrypress-page button,
-.berrypress-page .button, .berrypress-page.wp-core-ui .button,
-.berrypress-page input[type=submit],
-.berrypress-page input[type=button],
-.berrypress-page input[type=reset],
-.berrypress-page a {
+.berrypress-page .berrypress-btn-reset,
+.berrypress-page .berrypress-btn-icon,
+.berrypress-page .berrypress-btn {
   all: unset;
   appearance: none;
   border: none;
@@ -28,6 +26,7 @@
 }
 .berrypress-page p.search-box input[type=search], .berrypress-page.wp-core-ui .tablenav select {
   min-height: unset;
+  line-height: 28px;
 }
 .berrypress-page button:disabled,
 .berrypress-page .button:disabled {
@@ -264,10 +263,32 @@
   vertical-align: super;
 }
 
+.berrypress-field.berrypress-field-flex {
+  display: flex;
+  flex-wrap: wrap;
+}
+.berrypress-field.berrypress-field-flex input[type=text],
+.berrypress-field.berrypress-field-flex select {
+  flex-grow: 1;
+}
+
+.berrypress-field.berrypress-field-label-fixed {
+  grid-template-columns: var(--berrypress-field-label-width, 120px) 1fr;
+}
+
+.berrypress-field.berrypress-field-align-center {
+  align-items: center;
+}
+
+.berrypress-field.berrypress-field-textarea textarea {
+  grid-column: 1/-1;
+}
+
 .berrypress-page select,
 .berrypress-page p.search-box input[type=search],
 .berrypress-page input[type=search],
 .berrypress-page input[type=email],
+.berrypress-page input[type=url],
 .berrypress-page input[type=number],
 .berrypress-page input[type=date],
 .berrypress-page input[type=time],
@@ -284,6 +305,7 @@
 .berrypress-page p.search-box input[type=search]:focus,
 .berrypress-page input[type=search]:focus,
 .berrypress-page input[type=email]:focus,
+.berrypress-page input[type=url]:focus,
 .berrypress-page input[type=number]:focus,
 .berrypress-page input[type=date]:focus,
 .berrypress-page input[type=time]:focus,
@@ -294,6 +316,7 @@
 }
 .berrypress-page select,
 .berrypress-page input[type=email],
+.berrypress-page input[type=url],
 .berrypress-page input[type=text] {
   min-width: 100px;
 }
@@ -450,13 +473,56 @@
 .berrypress-page .tablenav.top button {
   margin-bottom: 4px;
 }
+.berrypress-page .tablenav.bottom {
+  margin-top: 16px;
+}
 .berrypress-page .tablenav.bottom button {
   margin-bottom: 4px;
+}
+.berrypress-page .tablenav .button {
+  cursor: pointer;
+  padding: 2px 24px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  border: 1px solid #d7dbec;
+  text-align: center;
+  transition: background 0.3s ease, opacity 0.3s ease;
+  min-height: 24px;
+  background-color: #F3F5F9;
+  color: #131523;
+  white-space: nowrap;
+}
+.berrypress-page .tablenav .button:hover {
+  background-color: rgb(234.5, 237.9166666667, 244.75);
+}
+.berrypress-page .tablenav .button i {
+  line-height: 19px;
+  font-size: 18px;
+  vertical-align: middle;
+  margin-right: 4px;
+  margin-top: 1px;
+}
+.berrypress-page .subsubsub {
+  margin-bottom: 18px;
+}
+.berrypress-page .subsubsub a {
+  color: #5A607F;
+}
+.berrypress-page .subsubsub a.current {
+  color: #0070F0;
 }
 .berrypress-page .berrypress-table-wrapper {
   border-radius: 5px;
   overflow: hidden;
   border: 1px solid #e6e9f4;
+}
+.berrypress-page .berrypress-table-wrapper table.berrypress-table {
+  width: 100%;
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
 }
 .berrypress-page .berrypress-table-scroll {
   overflow-x: auto;
@@ -469,9 +535,9 @@
   }
 }
 .berrypress-page table.berrypress-table {
-  width: calc(100% - 20px);
+  width: 100%;
   border-radius: 5px;
-  overflow: hidden;
+  border-spacing: 0;
   border: 1px solid #e6e9f4;
   background: #fff;
 }
@@ -503,9 +569,13 @@
 }
 .berrypress-page table.berrypress-table tbody td {
   padding: 10px;
+  font-size: 13px;
   text-align: left;
   border-bottom: 1px solid #e6e9f4;
   vertical-align: middle;
+}
+.berrypress-page table.berrypress-table tbody tr:last-of-type td {
+  border-bottom: unset;
 }
 .berrypress-page table.berrypress-table tbody h2 {
   font-size: 14px;
@@ -513,6 +583,13 @@
 }
 .berrypress-page table.berrypress-table tfoot th, .berrypress-page table.berrypress-table td {
   border: unset;
+}
+.berrypress-page table.berrypress-table a:not(.berrypress-btn) {
+  color: inherit;
+  text-decoration: underline;
+}
+.berrypress-page table.berrypress-table a:not(.berrypress-btn):hover {
+  color: #0070F0;
 }
 
 .berrypress-page table.berrypress-table tbody tr.no-items td {
@@ -558,6 +635,79 @@
   border: 8px solid #F3F5F9;
 }
 
+.berrypress-page .berrypress-top-bar {
+  text-align: center;
+  background-color: #e6e9f4;
+  padding: 0 0.5rem;
+}
+.berrypress-page .berrypress-top-bar h2 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.berrypress-page .berrypress-top-bar a.berrypress-link {
+  font-size: 13px;
+  color: #0070F0;
+}
+.berrypress-page .berrypress-top-bar a.berrypress-link i {
+  vertical-align: middle;
+}
+
+.berrypress-page .berrypress-settings-container .berrypress-top-bar {
+  position: relative;
+  box-sizing: border-box;
+  padding-right: 40px;
+  padding-left: 40px;
+}
+
+.berrypress-page .berrypress-top-bar-dismiss {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  padding: 6px;
+  color: #5A607F;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.berrypress-page .berrypress-top-bar-dismiss:hover, .berrypress-page .berrypress-top-bar-dismiss:focus {
+  color: #131523;
+}
+.berrypress-page .berrypress-top-bar-dismiss i {
+  font-size: 18px;
+}
+
+.berrypress-page .berrypress-top-bar-dismissed .berrypress-top-bar {
+  display: none;
+}
+
+.berrypress-notice.berrypress-notice-success {
+  border-left: 4px solid #21d59b;
+  background-color: #effaf2;
+}
+.berrypress-notice.berrypress-notice-success i {
+  color: #0C7F54;
+  font-size: 16px;
+}
+.berrypress-notice.berrypress-notice-success a {
+  color: #131523;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.berrypress-notice.berrypress-notice-warning {
+  border-left: 4px solid #f99600;
+  background-color: #fff6df;
+  color: #6b5300;
+}
+.berrypress-notice.berrypress-notice-warning i {
+  color: #f99600;
+  font-size: 16px;
+}
+.berrypress-notice.berrypress-notice-warning a {
+  color: #131523;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
 .berrypress-header {
   display: flex;
   align-items: center;
@@ -584,6 +734,8 @@
   gap: 8px;
   align-items: center;
   padding-right: 20px;
+  text-decoration: none;
+  color: inherit;
 }
 @media (min-width: 1250px) {
   .berrypress-page .berrypress-header-left {
@@ -599,6 +751,8 @@
   padding: 8px 6px 8px 4px;
   margin-right: 8px;
   justify-content: center;
+  text-decoration: none;
+  color: inherit;
 }
 .berrypress-nav a i::before {
   vertical-align: middle;
@@ -630,6 +784,8 @@
   margin-right: 8px;
   justify-content: center;
   margin-bottom: 5px;
+  color: inherit;
+  text-decoration: none;
 }
 .berrypress-header-right a i::before {
   vertical-align: middle;
@@ -726,6 +882,15 @@
 }
 .berrypress-sidebar .berrypress-menu a:hover {
   color: #0070F0;
+}
+.berrypress-sidebar .berrypress-menu a:focus {
+  box-shadow: none;
+  outline: none;
+  border-radius: 0;
+}
+.berrypress-sidebar .berrypress-menu a:focus-visible {
+  background: rgba(0, 112, 240, 0.08);
+  border-radius: 4px;
 }
 .berrypress-sidebar .berrypress-menu .active a {
   color: #131523;
@@ -825,6 +990,14 @@
 
 .berrypress-content .wrap {
   margin: 0 0.5rem;
+}
+
+.berrypress-content .berrypress-page-notices > h2 {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 0;
 }
 
 .berrypress-page #wpbody-content {
@@ -980,7 +1153,7 @@ a.berrypress-logo img {
 }
 .berrypress-card .berrypress-card-header {
   border-bottom: 1px solid #e6e9f4;
-  margin: -10px -20px;
+  margin: -10px -20px 0;
   padding: 12px 20px;
   background: #F3F5F9;
 }

@@ -293,7 +293,7 @@ jQuery(document).ready(function($) {
 		
 		$conditionsList.append(
 			$('<li>').append(
-				$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-condition').text( wp.i18n.__('Add Condition', 'automatic-product-categories-for-woocommerce') )
+				$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-condition berrypress-btn-reset').text( wp.i18n.__('Add Condition', 'automatic-product-categories-for-woocommerce') )
 			)
 		);
 		
@@ -341,7 +341,7 @@ jQuery(document).ready(function($) {
 			
 			$actionsList.append(
 				$('<li>').append(
-					$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-action').text( wp.i18n.__('Add Action', 'automatic-product-categories-for-woocommerce') )
+					$('<button>').attr('type', 'button').addClass('berrypress-link php-apc-add-action berrypress-btn-reset').text( wp.i18n.__('Add Action', 'automatic-product-categories-for-woocommerce') )
 				)
 			);
 		});
@@ -350,7 +350,7 @@ jQuery(document).ready(function($) {
 	}
 	
 	$(document.body).on('click', '.php-apc-rules tr:has(.php-apc-settings-toggle)', function(ev) {
-		if ( $(ev.target).is('.php-apc-settings-toggle, :not(input, button, button *)') ) {
+		if ( $(ev.target).is('.php-apc-settings-toggle, .php-apc-settings-toggle *, :not(input, button, button *)') ) {
 			var $row = $(this), newState = !$row.hasClass('php-apc-active');
 			$row.add($row.next()).toggleClass('php-apc-active', newState);
 			

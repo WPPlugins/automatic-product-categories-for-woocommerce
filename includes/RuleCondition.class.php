@@ -53,8 +53,20 @@ class RuleCondition {
 		return [$this->type, $this->matchType, $this->values];
 	}
 	
+	function getType() {
+		return $this->type;
+	}
+	
 	function getValue() {
 		return isset($this->values[0]) ? $this->values[0] : null;
+	}
+	
+	function getValues() {
+		return $this->values;
+	}
+	
+	function getMatchType() {
+		return $this->matchType;
 	}
 	
 	function hasExclusiveMatchType() {
@@ -352,6 +364,24 @@ class RuleCondition {
 					'options' => array_map('html_entity_decode', get_terms(['taxonomy' => 'product_cat', 'fields' => 'id=>name', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC']) ?: []),
 					'test' => function($condition, $product) {
 						return $condition->listMatch(wc_get_product_terms( $product->get_id(), 'product_cat', ['fields' => 'ids'] ));
+					},
+					'filter_query' => function($query, $conditionMatchType, $conditionValues) {
+						if (empty($query['tax_query'])) {
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+							$query['tax_query'] = [];
+						} else {
+							if (($query['tax_query']['relation'] ?? '') == 'OR') {
+								return false;
+							}
+							$query['tax_query']['relation'] = 'AND';
+						}
+						$query['tax_query'][] = [
+							'taxonomy' => 'product_cat',
+							'field' => 'term_id',
+							'terms' => $conditionValues,
+							'operator' => $conditionMatchType == 'not' ? 'NOT IN' : 'IN'
+						];
+						return $query;
 					}
 				],
 				'category' => [
@@ -473,6 +503,72 @@ class RuleCondition {
 		}
 		
 		return self::$types;
+	}
+	
+	// Return ALL conditions that must be true for products matching ANY of the rules
+	public static function getCommonConditions($rules) {
+		$conditions = [];
+		$types = self::getTypes();
+		foreach (array_values($rules) as $i => $rule) {
+			$ruleConditions = $rule->getConditions();
+			
+			if (!$rule->isConditionsEnabled() || empty($ruleConditions)) {
+				// If the rule is unconditional, there are no common conditions
+				return [];
+			}
+			
+			if ($rule->hasActionsFalse()) {
+				// Don't support rules with false actions
+				return [];
+			}
+			
+			if ($rule->isConditionsAny() && count($ruleConditions) > 1) {
+				// No common conditions if the rule has multiple conditions with OR; ALL conditions from each rule must be required
+				return [];
+			}
+			
+			$ruleMatchedConditionTypes = [];
+			foreach ($ruleConditions as $condition) {
+				$conditionType = $condition->getType();
+				$conditionMatchType = $condition->getMatchType();
+				if ($types[$conditionType]['type'] == 'secondary_select' || $types[$conditionType]['type'] == 'secondary_string' || !in_array($conditionMatchType, ['', 'exact', 'exacti'], true) ) {
+					// Unsupported condition type or match type
+					return [];
+				}
+				$conditionValue = array_merge(...$condition->getValues());
+				if (empty($conditionValue)) {
+					// Don't return common conditions if value is missing
+					return [];
+				}
+				if (
+					!$i // This is the first rule, all conditions are required
+					|| isset($conditions[$conditionType][$conditionMatchType]) // We already have a condition of the same type and match type
+				) {
+					if (!isset($conditions[$conditionType][$conditionMatchType])) {
+						// Set up array
+						if (isset($conditions[$conditionType])) {
+							unset($conditions[$conditionType]); // Different match types for same condition type are not supported - only applies to first rule
+							continue;
+						} else {
+							$conditions[$conditionType] = [];
+						}
+						$conditions[$conditionType][$conditionMatchType] = [];
+					}
+					// Add any unique match values
+					$conditions[$conditionType][$conditionMatchType] = array_merge($conditions[$conditionType][$conditionMatchType], array_diff($conditionValue, $conditions[$conditionType][$conditionMatchType]));
+					$ruleMatchedConditionTypes[$conditionType] = true;
+				}
+			}
+			
+			if (!$ruleMatchedConditionTypes) {
+				// No common conditions if the rule did not share a condition (type + match type) with prior rule - at least one required condition (type + match type) must overlap throughout
+				return [];
+			}
+			
+			// Drop any condition types that the current rule didn't have
+			$conditions = array_intersect_key($conditions, $ruleMatchedConditionTypes);
+		}
+		return $conditions;
 	}
 	
 	private static function getProductMetaKeys() {

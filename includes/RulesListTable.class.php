@@ -324,7 +324,7 @@ class RulesListTable extends \WP_List_Table {
 	}
 
 	protected function get_default_primary_column_name() {
-		return 'enable';
+		return 'name';
 	}
 
 	public function column_cb( $rule ) {

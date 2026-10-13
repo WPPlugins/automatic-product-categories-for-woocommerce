@@ -308,6 +308,13 @@ class Rule {
 		$this->conditions[] = $condition;
 	}
 	
+	function getConditions() {
+		return $this->conditions;
+	}
+	
+	function hasActionsFalse() {
+		return !empty($this->actionsFalse);
+	}
 	
 	static function getActions() {
 		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude

@@ -39,6 +39,17 @@ abstract class Page {
 		}
 	}
 
+	// Cookies remembering that the top bar was dismissed (separate ones for the Black Friday bar and the upgrade bar)
+	const TOP_BAR_COOKIE = 'phplugins_apc_top_bar_dismissed';
+	const TOP_BAR_COOKIE_BF = 'phplugins_apc_top_bar_dismissed_bf';
+
+	public static function should_show_friday_notice() {
+		$current_date = current_time('Y-m-d');
+		$black_friday_start = '2026-11-19'; // Black Friday start date
+		$black_friday_end = '2026-11-30';   // End date
+		return $current_date >= $black_friday_start && $current_date <= $black_friday_end;
+	}
+
 	/**
 	 * Check if we're in Black Friday promotional period and return appropriate notice
 	 *
@@ -47,11 +58,7 @@ abstract class Page {
 	 * @return string HTML for the promotional notice or empty string
 	 */
 	public static function get_black_friday_notice( $product_url, $product_name = 'Pro' ) {
-		$current_date = current_time('Y-m-d');
-		$black_friday_start = '2025-11-24'; // Black Friday start date
-		$black_friday_end = '2025-11-30';   // End date
-
-		if ( $current_date >= $black_friday_start && $current_date <= $black_friday_end ) {
+		if ( self::should_show_friday_notice() ) {
 			return sprintf(
 				'<div class="berrypress-top-bar berrypress-top-bar-promo"><h2><span class="berrypress-fw-bold">%s</span> %s <a target="_blank" class="berrypress-btn berrypress-btn-secondary" href="%s">%s<i class="berrypress-icon-filled berrypress-icon-keyboard_double_arrow_right"></i></a></h2></div>',
 				esc_html__( 'Our Black Friday sale is live!', 'automatic-product-categories-for-woocommerce' ),
@@ -90,9 +97,12 @@ abstract class Page {
 	$product_url    = $this->getProductUrl();
 	$header_text   = $this->getHeaderText();
 	$display_above_header   = $this->getAboveHeaderHtml();
+	$top_bar_cookie         = self::should_show_friday_notice() ? self::TOP_BAR_COOKIE_BF : self::TOP_BAR_COOKIE;
+	$top_bar_dismissed      = isset( $_COOKIE[ $top_bar_cookie ] )
+		&& '1' === sanitize_text_field( wp_unslash( $_COOKIE[ $top_bar_cookie ] ) );
 
 	?>
-    <div class="berrypress-settings-container">
+    <div class="berrypress-settings-container<?php echo $top_bar_dismissed ? ' berrypress-top-bar-dismissed' : ''; ?>">
 		<?php echo(wp_kses_post($display_above_header)); ?>
 
         <header class="berrypress-header">
@@ -147,6 +157,11 @@ abstract class Page {
 
             <!-- Main -->
             <main id="berrypress-content" class="berrypress-content">
+
+                <?php // WordPress moves admin notices to just after the first h1/h2 inside a .wrap, so this is where they end up ?>
+                <div class="wrap berrypress-page-notices">
+                    <h2></h2>
+                </div>
 
                 <div class="berrypress-notice berrypress-error php-apc-unsaved-changes" style="display: none;">
                    <i class="berrypress-icon-warning"></i> <?php esc_html_e( "Changes not saved. Click \"Save\" to apply.", 'automatic-product-categories-for-woocommerce' ); ?>
