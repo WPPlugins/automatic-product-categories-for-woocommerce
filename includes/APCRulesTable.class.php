@@ -409,7 +409,7 @@ class APCRulesTable {
 
 		$query = $wpdb->prepare(
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			"SELECT * FROM %i ORDER BY %i ".(strcmp($order, 'asc') ? 'DESC' : 'ASC')." LIMIT %d OFFSET %d",
+			"SELECT * FROM %i ORDER BY %i ".('ASC' === strtoupper( (string) $order ) ? 'ASC' : 'DESC')." LIMIT %d OFFSET %d",
 			$this->table_name,
 			$order_by,
 			absint( $limit ),

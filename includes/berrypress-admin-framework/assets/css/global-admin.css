@@ -29,7 +29,7 @@ Modified by BerryPress - unused icons removed."
   font-family: "Material Symbols Rounded BerryPress", sans-serif;
 }
 
-.berrypress-font-loaded [class^=berrypress-icon-], [class*=" berrypress-icon-"] {
+.berrypress-font-loaded [class^=berrypress-icon-], .berrypress-font-loaded [class*=" berrypress-icon-"] {
   visibility: visible;
   width: auto;
 }
@@ -94,6 +94,18 @@ i.berrypress-icon-info::before {
   content: "\e88e";
 }
 
+i.berrypress-icon-keyboard_arrow_left::before {
+  content: "\e314";
+}
+
+i.berrypress-icon-keyboard_arrow_right::before {
+  content: "\e315";
+}
+
+i.berrypress-icon-keyboard_double_arrow_left::before {
+  content: "\eac3";
+}
+
 i.berrypress-icon-keyboard_double_arrow_right::before {
   content: "\eac9";
 }
@@ -108,7 +120,7 @@ i.berrypress-icon-keyboard_double_arrow_right::before {
   background-size: 16px auto;
 }
 
-#adminmenu li#toplevel_page_berrypress .wp-submenu a[href="https://berrypress.com/docs"]::after {
+#adminmenu li#toplevel_page_berrypress .wp-submenu a[href^="https://berrypress.com/docs"]::after {
   content: "\f504";
   font: normal 16px/1 dashicons;
   display: inline-block;

@@ -96,7 +96,9 @@ jQuery(document).ready(function($) {
 				$button.removeClass('berrypress-btn-loading');
 			}
 
-			var baseRequest = wp.hooks.applyFilters('php-apc-run-rules', ($button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr')).next().find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule');
+			// each rule is a pair of rows: the main row holds the name, the next one the settings
+			var $ruleRows = $button.hasClass('php-apc-run-rules') ? $('.php-apc-rules tr:has(.check-column :checked)') : $button.closest('tr');
+			var baseRequest = wp.hooks.applyFilters('php-apc-run-rules', $ruleRows.add($ruleRows.next()).find(':input').add( $button.closest('form').find('input[name="_wpnonce"]') ).serialize() + '&action=php_apc_run_rule');
 			
 			// Create and display progress bar
 			var $progressContainer = $('<div>')
@@ -287,7 +289,15 @@ jQuery(document).ready(function($) {
 			$conditionLi.find('select[name$="[match][' + i + ']"]:first').val(selectedConditions[i][1]).trigger('change');
 			$conditionLi.find(':input[name$="[value][' + i + '][]"]:first').val(selectedConditions[i][2][0]).trigger('change');
 			if (selectedConditions[i][2].length > 1) {
-				$conditionLi.find(':input[name$="[value2][' + i + '][]"]:first').val(selectedConditions[i][2][1]).trigger('change');
+				var $value2Inputs = $conditionLi.find(':input[name$="[value2][' + i + '][]"]');
+				if ($value2Inputs.length > 1 && !$value2Inputs.first().is('select')) {
+					// Several text inputs share value2 (e.g. meta field "between"): fill them in order
+					$value2Inputs.each(function(j) {
+						$(this).val(selectedConditions[i][2][1][j] ?? '');
+					}).trigger('change');
+				} else {
+					$value2Inputs.first().val(selectedConditions[i][2][1]).trigger('change');
+				}
 			}
 		}
 		
@@ -565,30 +575,59 @@ jQuery(document).ready(function($) {
 					break;
 				case 'secondary_string':
 					var caseInsensitiveLabel = wp.i18n.__('%s (case-insensitive)', 'automatic-product-categories-for-woocommerce');
+					var toOption = function(option) {
+						return $('<option>').attr('value', option[0]).text(option[1]);
+					};
+					var $secondaryStringMatchSelect = $('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']');
+					var textMatchOptions = [
+						['exact', wp.i18n.__('is exactly', 'automatic-product-categories-for-woocommerce')],
+						['exacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('is exactly', 'automatic-product-categories-for-woocommerce'))],
+						['notexact', wp.i18n.__('is not exactly', 'automatic-product-categories-for-woocommerce')],
+						['notexacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('is not exactly', 'automatic-product-categories-for-woocommerce'))],
+						['contains', wp.i18n.__('contains', 'automatic-product-categories-for-woocommerce')],
+						['containsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('contains', 'automatic-product-categories-for-woocommerce'))],
+						['notcontains', wp.i18n.__('does not contain', 'automatic-product-categories-for-woocommerce')],
+						['notcontainsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('does not contain', 'automatic-product-categories-for-woocommerce'))],
+					].map(toOption);
+					// Second number for "between" / "not between"; only used by numeric match types
+					var $secondaryStringValueMax = $('<input>').attr({
+						type: 'text',
+						name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
+					}).addClass('hidden');
+
+					if (condition.numeric_match_types) {
+						// Meta field: text and number operators in two groups
+						$secondaryStringMatchSelect.append(
+							$('<optgroup>').attr('label', wp.i18n.__('Text', 'automatic-product-categories-for-woocommerce')).append(textMatchOptions),
+							$('<optgroup>').attr('label', wp.i18n.__('Number', 'automatic-product-categories-for-woocommerce')).append(
+								[
+									['==', wp.i18n.__('equals', 'automatic-product-categories-for-woocommerce')],
+									['!=', wp.i18n.__('does not equal', 'automatic-product-categories-for-woocommerce')],
+									['>', wp.i18n.__('greater than', 'automatic-product-categories-for-woocommerce')],
+									['>=', wp.i18n.__('greater than or equal to', 'automatic-product-categories-for-woocommerce')],
+									['<', wp.i18n.__('less than', 'automatic-product-categories-for-woocommerce')],
+									['<=', wp.i18n.__('less than or equal to', 'automatic-product-categories-for-woocommerce')],
+									['between', wp.i18n.__('between', 'automatic-product-categories-for-woocommerce')],
+									['notbetween', wp.i18n.__('not between', 'automatic-product-categories-for-woocommerce')],
+								].map(toOption)
+							)
+						).on('change', function() {
+							$secondaryStringValueMax.toggleClass('hidden', ['between', 'notbetween'].indexOf($(this).val()) == -1);
+						});
+					} else {
+						$secondaryStringMatchSelect.append(textMatchOptions);
+					}
+
 					subControls.push(
 						$('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][value][' + conditionId + '][]').append(
-							Object.entries(condition.options).map( function(option) {
-								return $('<option>').attr('value', option[0]).text(option[1]);
-							} )
+							Object.entries(condition.options).map( toOption )
 						).addClass('php-apc-secondary-string-select'),
-						$('<select>').attr('name', 'php_apc[' + ruleId + '][conditions][match][' + conditionId + ']').append(
-							[
-								['exact', wp.i18n.__('is exactly', 'automatic-product-categories-for-woocommerce')],
-								['exacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('is exactly', 'automatic-product-categories-for-woocommerce'))],
-								['notexact', wp.i18n.__('is not exactly', 'automatic-product-categories-for-woocommerce')],
-								['notexacti', caseInsensitiveLabel.replace('%s', wp.i18n.__('is not exactly', 'automatic-product-categories-for-woocommerce'))],
-								['contains', wp.i18n.__('contains', 'automatic-product-categories-for-woocommerce')],
-								['containsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('contains', 'automatic-product-categories-for-woocommerce'))],
-								['notcontains', wp.i18n.__('does not contain', 'automatic-product-categories-for-woocommerce')],
-								['notcontainsi', caseInsensitiveLabel.replace('%s', wp.i18n.__('does not contain', 'automatic-product-categories-for-woocommerce'))],
-							].map( function(option) {
-								return $('<option>').attr('value', option[0]).text(option[1]);
-							} )
-						),
+						$secondaryStringMatchSelect,
 						$('<input>').attr({
 							type: 'text',
 							name: 'php_apc[' + ruleId + '][conditions][value2][' + conditionId + '][]'
-						})
+						}),
+						$secondaryStringValueMax
 					);
 					break;
 				

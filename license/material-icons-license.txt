@@ -15,6 +15,7 @@ provided that you comply with the terms outlined in the license agreement.
 
 This file is part of "Automatic Product Categories for WooCommerce"
 and is included to acknowledge the use of Google Material Symbols.
+The Material Symbols font file has been modified by BerryPress by removing unused icons.
 
 
 =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

@@ -57,6 +57,10 @@ i.berrypress-icon-filter_alt::before {
   content: "\ef4f";
 }
 
+i.berrypress-icon-drag-indicator::before {
+  content: "\e945";
+}
+
 .berrypress-page .tablenav-pages {
   margin-right: 20px;
   line-height: 20px;
@@ -140,13 +144,12 @@ i.berrypress-icon-filter_alt::before {
 }
 .berrypress-page .tablenav-pages .pagination-links .button:focus {
   outline: none;
-  color: #0070F0;
-  box-shadow: unset;
-  border: 1px solid #d7dbec;
+  box-shadow: 0 0 0 2px #0070F0;
+  border: 1px solid #0070F0;
 }
 .berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]:first-of-type::before,
 .berrypress-page .tablenav-pages .pagination-links a.first-page span[aria-hidden=true]::before {
-  content: "\eac3";
+  content: "\e5dc";
 }
 .berrypress-page .tablenav-pages .pagination-links span[aria-hidden=true]:nth-of-type(2)::before,
 .berrypress-page .tablenav-pages .pagination-links a.prev-page span[aria-hidden=true]::before {
@@ -317,6 +320,10 @@ i.berrypress-icon-filter_alt::before {
   text-decoration: none;
 }
 
+.berrypress-hidden {
+  display: none !important;
+}
+
 .php-apc-progress-container {
   position: fixed;
   top: 50%;
@@ -360,6 +367,13 @@ i.berrypress-icon-filter_alt::before {
 }
 .php-apc-progress-container progress {
   color: #0070F0;
+}
+
+.berrypress-page .php-apc-unsaved-changes .php-apc-unsaved-changes-text {
+  flex: 1;
+}
+.berrypress-page .php-apc-unsaved-changes .php-apc-discard-changes {
+  flex-shrink: 0;
 }
 
 .berrypress-page h3 {
@@ -710,7 +724,7 @@ i.berrypress-icon-filter_alt::before {
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action {
   border-color: #e6e9f4;
 }
-.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action button {
+.berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td.column-action button:not(.berrypress-btn-icon) {
   margin-right: 4px;
 }
 .berrypress-page:has(.berrypress-table-small) table.php-apc-rules.berrypress-table.wp-list-table.berrypress-table-small td::before {

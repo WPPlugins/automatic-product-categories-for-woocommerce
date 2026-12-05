@@ -5,6 +5,9 @@ defined('ABSPATH') || exit;
 
 class RuleCondition {
 	
+	// Number operators for the meta field condition (the text operators keep their own keys)
+	const NUMERIC_META_MATCH_TYPES = ['==', '!=', '>', '>=', '<', '<=', 'between', 'notbetween'];
+	
 	static $types;
 	
 	private $type;
@@ -25,6 +28,9 @@ class RuleCondition {
 			case 'item_string':
 			case 'secondary_string':
 				$allowedMatchTypes = ['exact', 'exacti', 'notexact', 'notexacti', 'contains', 'containsi', 'notcontains', 'notcontainsi'];
+				if (!empty($types[$type]['numeric_match_types'])) {
+					$allowedMatchTypes = array_merge($allowedMatchTypes, self::NUMERIC_META_MATCH_TYPES);
+				}
 				break;
 			case 'number':
 			case 'currency':
@@ -230,6 +236,22 @@ class RuleCondition {
 						return $condition->numberValueMatch($product->get_total_sales());
 					}
 				],
+				'average_rating' => [
+					'title' => __('average rating', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'number',
+					'note' => __('The average customer review rating of the product, from 0 to 5 (0 if the product has no reviews). For example, "greater than or equal to 4.5" matches highly rated products.', 'automatic-product-categories-for-woocommerce'),
+					'test' => function($condition, $product) {
+						return $condition->numberValueMatch($product->get_average_rating());
+					}
+				],
+				'review_count' => [
+					'title' => __('review count', 'automatic-product-categories-for-woocommerce'),
+					'type' => 'number',
+					'note' => __('The number of approved customer reviews of the product.', 'automatic-product-categories-for-woocommerce'),
+					'test' => function($condition, $product) {
+						return $condition->numberValueMatch($product->get_review_count());
+					}
+				],
 				'type' => [
 					'title' => __('type', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'select',
@@ -354,8 +376,15 @@ class RuleCondition {
 					'title' => __('meta field', 'automatic-product-categories-for-woocommerce'),
 					'type' => 'secondary_string',
 					'options' => self::getProductMetaKeys(),
+					// Text operators and number operators (self::NUMERIC_META_MATCH_TYPES)
+					'numeric_match_types' => true,
+					'note' => __('Text operators compare the meta value as text. Number operators compare it as a number; products where the meta field is missing or not a number never match a number operator.', 'automatic-product-categories-for-woocommerce'),
 					'test' => function($condition, $product) {
-						return $condition->stringValueMatch($product->get_meta(current($condition->getValue())), null, true);
+						$metaValue = self::getProductMetaValue($product, current($condition->getValue()));
+						if (in_array($condition->getMatchType(), self::NUMERIC_META_MATCH_TYPES, true)) {
+							return self::numericMetaMatch($metaValue, $condition->getMatchType(), $condition->getValues());
+						}
+						return $condition->stringValueMatch($metaValue, null, true);
 					}
 				],
 				'category_value' => [
@@ -569,6 +598,71 @@ class RuleCondition {
 			$conditions = array_intersect_key($conditions, $ruleMatchedConditionTypes);
 		}
 		return $conditions;
+	}
+	
+	/**
+	 * Read a product meta value for the meta field condition.
+	 * WooCommerce's get_meta() returns an empty string for some of its own meta keys, such as
+	 * _wc_average_rating and _wc_review_count, so fall back to the stored post meta.
+	 */
+	/**
+	 * Parse a meta value (or a rule value) as a number. Returns null if it isn't one,
+	 * e.g. text, an empty value or a missing meta field. A decimal comma ("4,5") is accepted.
+	 */
+	public static function parseNumber($value) {
+		if (!is_scalar($value) || is_bool($value)) {
+			return null;
+		}
+		$value = trim((string) $value);
+		if (preg_match('/^[+-]?\d+,\d+$/', $value)) {
+			$value = str_replace(',', '.', $value);
+		}
+		return is_numeric($value) ? (float) $value : null;
+	}
+	
+	/**
+	 * Number comparison for the meta field condition. The rule values are [[meta key], [number, max number]].
+	 * A meta value that isn't a number never matches, whatever the operator.
+	 */
+	public static function numericMetaMatch($metaValue, $matchType, $values) {
+		$testNumber = self::parseNumber($metaValue);
+		$number = self::parseNumber($values[1][0] ?? null);
+		if ($testNumber === null || $number === null) {
+			return false;
+		}
+		
+		switch ($matchType) {
+			case '==':
+				return $testNumber == $number;
+			case '!=':
+				return $testNumber != $number;
+			case '>':
+				return $testNumber > $number;
+			case '>=':
+				return $testNumber >= $number;
+			case '<':
+				return $testNumber < $number;
+			case '<=':
+				return $testNumber <= $number;
+			case 'between':
+			case 'notbetween':
+				$maxNumber = self::parseNumber($values[1][1] ?? null);
+				if ($maxNumber === null) {
+					return false;
+				}
+				$between = $testNumber >= $number && $testNumber <= $maxNumber;
+				return $matchType === 'between' ? $between : !$between;
+		}
+		
+		return false;
+	}
+	
+	public static function getProductMetaValue($product, $key) {
+		$value = $product->get_meta($key);
+		if ($value === '' && $product->get_id() && metadata_exists('post', $product->get_id(), $key)) {
+			$value = get_post_meta($product->get_id(), $key, true);
+		}
+		return $value;
 	}
 	
 	private static function getProductMetaKeys() {

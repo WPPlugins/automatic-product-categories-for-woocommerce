@@ -32,7 +32,7 @@ class RulesListTable extends \WP_List_Table {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only operation for generating this page; int cast
 		$page = (int) ($_GET['paged'] ?? 1);
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
-		$orderby = isset($_GET['orderby']) && in_array($_GET['orderby'], ['id', 'name', 'status']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : 'id';
+		$orderby = isset($_GET['orderby']) && in_array($_GET['orderby'], ['id', 'name', 'enable', 'created_at'], true) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : 'id';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only operation for generating this page
 		$order = sanitize_text_field(wp_unslash($_GET['order'] ?? 'desc')) == 'asc' ? 'ASC' : 'DESC';
 

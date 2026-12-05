@@ -95,7 +95,7 @@
   background-size: 16px auto;
 }
 
-#adminmenu li#toplevel_page_berrypress .wp-submenu a[href="https://berrypress.com/docs"]::after {
+#adminmenu li#toplevel_page_berrypress .wp-submenu a[href^="https://berrypress.com/docs"]::after {
   content: "\f504";
   font: normal 16px/1 dashicons;
   display: inline-block;
@@ -437,6 +437,7 @@
   border-radius: 50%;
   border: 1px solid #a1a7c4;
   display: inline-block;
+  flex-shrink: 0;
   width: 18px;
   height: 18px;
   position: relative;
@@ -890,6 +891,7 @@
 }
 .berrypress-sidebar .berrypress-menu a:focus-visible {
   background: rgba(0, 112, 240, 0.08);
+  box-shadow: inset 0 0 0 2px #0070F0;
   border-radius: 4px;
 }
 .berrypress-sidebar .berrypress-menu .active a {

@@ -1,7 +1,7 @@
 <?php
 /*
  * Plugin Name:       Automatic Product Categories for WooCommerce
- * Version:           1.2.10
+ * Version:           1.2.11
  * Description:       Automatically assign product categories to new and existing products based on rules you define.
  * License:           GNU General Public License version 3 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -11,8 +11,9 @@
  * Requires at least: 6.2
  * Text Domain:       automatic-product-categories-for-woocommerce
  * GitHub Plugin URI: BerryPress/automatic-product-categories-for-woocommerce
- * WC tested up to:   11.2
+ * WC tested up to:   11.3
  * WC requires at least: 7.0
+ * Requires PHP:      7.0
  */
 
 namespace Penthouse\AutomaticProductCategories;
@@ -22,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 require_once( __DIR__ . '/includes/APCRulesMigration.class.php' );
 
 class AutomaticProductCategories {
-	const VERSION = '1.2.10', ADMIN_CAPABILITY = 'manage_woocommerce';
+	const VERSION = '1.2.11', ADMIN_CAPABILITY = 'manage_woocommerce';
 
 	public $rulesListTable;
 	private	$newProductIds = [], $pendingNewProductIds = [], $ruleClass, $rulesTable, $log;
@@ -260,9 +261,9 @@ class AutomaticProductCategories {
 				// Process all rules on this batch of products
 				$this->runRules($parsedRules, $products);
 				
-				do_action('php_apc_ran_ajax_rules', $products, $productsProcessed, $productsTotal);
+				do_action('php_apc_ran_ajax_rules', $products, $productsProcessed, $productsTotal); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- php_apc_ is the plugin prefix; public hook used by the Pro add-on.
 				
-				$response_data = apply_filters('php_apc_ajax_response_data', [
+				$response_data = apply_filters('php_apc_ajax_response_data', [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- php_apc_ is the plugin prefix; public hook used by the Pro add-on.
 					'productsProcessed' => $productsProcessed,
 					'productsTotal' => $productsTotal
 				], $products, $productsProcessed, $productsTotal);
@@ -279,15 +280,15 @@ class AutomaticProductCategories {
 
 		$min = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
 
-		wp_enqueue_style('berrypress-apc-admin-global', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin'.$min.'.css', __FILE__), null, self::VERSION);
+		// Styles are enqueued on admin_enqueue_scripts so they print after the WordPress admin styles
+		// (common.css, forms.css); enqueued here, they would print first and lose to equally specific core rules.
+		add_action('admin_enqueue_scripts', [$this, 'enqueueAdminStyles']);
 
 		if ( $screen->id == 'berrypress_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
 			
 			// per wordpress/wp-admin/plugins.php
 			add_screen_option('per_page', ['default' => 20]);
 
-			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin'.$min.'.css', __FILE__), null, self::VERSION);
-			wp_enqueue_style('berrypress-apc-admin-page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page'.$min.'.css', __FILE__), null, self::VERSION);
 			wp_enqueue_script('berrypress-apc-admin-page', plugins_url('includes/berrypress-admin-framework/assets/js/global-admin-page'.$min.'.js', __FILE__), ['jquery'], self::VERSION, true);
 			wp_localize_script('berrypress-apc-admin-page', 'berrypressApcAdminPage', [
 				'dismissTopBarLabel' => __('Dismiss this notice', 'automatic-product-categories-for-woocommerce'),
@@ -322,6 +323,18 @@ class AutomaticProductCategories {
 			$listTableClass = apply_filters('automatic_product_categories_list_table_class', RulesListTable::class);
 			$this->rulesListTable = new $listTableClass(['screen' => get_current_screen()]);
 			$this->rulesListTable->prepare_items();
+		}
+	}
+	
+	public function enqueueAdminStyles() {
+		$min = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
+		$screen = get_current_screen();
+
+		wp_enqueue_style('berrypress-apc-admin-global', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin'.$min.'.css', __FILE__), null, self::VERSION);
+
+		if ( $screen && $screen->id == 'berrypress_page_automatic-product-categories-for-woocommerce' && current_user_can(self::ADMIN_CAPABILITY)) {
+			wp_enqueue_style('php_auto_productcats_admin', plugins_url('assets/css/admin'.$min.'.css', __FILE__), null, self::VERSION);
+			wp_enqueue_style('berrypress-apc-admin-page', plugins_url('includes/berrypress-admin-framework/assets/css/global-admin-page'.$min.'.css', __FILE__), null, self::VERSION);
 		}
 	}
 	
@@ -463,7 +476,7 @@ class AutomaticProductCategories {
 		}
 		
         $this->resetSchedule( Rule::SCHEDULE_DAILY, 'daily', in_array(Rule::SCHEDULE_DAILY, $schedules) );
-		do_action('php_apc_reset_schedules', $schedules);
+		do_action('php_apc_reset_schedules', $schedules); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- php_apc_ is the plugin prefix; public hook used by the Pro add-on.
 	}
 
     public function resetSchedule( $scheduleType, $wpSchedule, $hasRule ) {

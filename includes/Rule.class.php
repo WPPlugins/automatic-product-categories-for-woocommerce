@@ -50,7 +50,7 @@ class Rule {
 		foreach ( ($this->isSatisfiedBy($product) ? $this->actions : $this->actionsFalse) as $action ) {
 			if (substr($action['action'], -7) == '_remove') {
 				$taxonomy = substr($action['action'], 0, -7);
-				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, true);
+				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $taxonomy, $product, true); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- php_apc_ is the plugin prefix; public hook used by the Pro add-on.
 				if ($itemId) {
 					wp_remove_object_terms($productId, $itemId, $taxonomy);
 					// Clear term cache immediately after modification
@@ -67,7 +67,7 @@ class Rule {
 					}
 				}
 			} else {
-				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $action['action'], $product, false);
+				$itemId = apply_filters('php_apc_action_item_id', (int) $action['itemId'], $action['action'], $product, false); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- php_apc_ is the plugin prefix; public hook used by the Pro add-on.
 				if ($itemId) {
 					wp_set_object_terms($productId, $itemId, $action['action'], true);
 					// Clear term cache immediately after modification

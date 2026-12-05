@@ -4,7 +4,7 @@ Tags: woocommerce, manage categories, tags, automation, product management
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GNU General Public License version 3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -172,6 +172,15 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.2.11 =
+- Add: Average Rating and Review Count conditions.
+- Add: Number operators for the meta field condition: equals, does not equal, greater than, greater than or equal to, less than, less than or equal to, between and not between. Products where the meta field is missing, empty or not a number never match a number operator. The text operators work as before.
+- Fix: The meta field condition did not read WooCommerce's internal meta fields, such as _wc_average_rating and _wc_review_count.
+- Fix: The debug log did not record the rule name for rules run manually with the Run and Run Selected buttons.
+- Fix: Sorting in the rules table: ascending order works, and rules can be sorted by name, status and creation date.
+- Fix: The plugin's admin styles now load after the WordPress styles, so WordPress 7.2 no longer changes how dropdowns in the rule editor look.
+- Styling improvements in the rules table.
+
 = 1.2.10 =
 - Fix: "For new products" now works for products created with the WooCommerce CSV importer, the REST API, sync plugins and the product editor. Rules now run after WooCommerce has finished saving a new product, instead of on the empty auto-draft or before the product's categories were saved.
 - Change: Rules set to "For existing products (when updated)" no longer run when a product is first saved in the editor. Use "For new products" for that case.
@@ -180,6 +189,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - Fix: The rule settings toggle ignored clicks on its arrow icon.
 - Styling improvements in the rules table
 - Add Black Friday promo bar
+- Fix: Rules table on small screens: the rule name is now the main column, and the rule settings no longer cause horizontal scrolling.
+- Improvement: Rules run by cron are faster: the product list is now fetched once per run.
+- Improvement: Products skipped by the products pre-filter are now counted as processed in the progress of manual runs.
+- Add: Review request notice in the plugin's admin pages.
 
 = 1.2.9 =
 - Improvement: For manual runs, disable WordPress object caching while the rules were running, which may significantly impact performance when processing a large number of products.
